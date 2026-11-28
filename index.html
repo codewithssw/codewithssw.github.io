@@ -3,1241 +3,424 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Code with SSW — IT Undergraduate, Python & LeetCode creator based in Malaysia.">
   <title>CODE WITH SSW // CYBER-HUD DOSSIER</title>
   <style>
-    /* ==========================================================================
-       01. DESIGN TOKENS — DARK BLUE CYBERPUNK + GTA V HUD PALETTE
-       ========================================================================== */
+    /* =====================================================================
+       TOKENS
+       ===================================================================== */
     :root {
-      --bg-void: #040b18;
-      --bg-deep: #07152b;
-      --bg-panel: #0d2244;
-      --bg-panel-alpha: rgba(7, 21, 43, 0.84);
-      --bg-card-alpha: rgba(13, 34, 68, 0.68);
+      --bg-void:        #040b18;
+      --bg-deep:        #07152b;
+      --bg-panel-alpha: rgba(7,21,43,0.86);
+      --bg-card-alpha:  rgba(13,34,68,0.70);
 
-      --cyan: #00f0ff;
-      --cyan-dim: rgba(0, 240, 255, 0.25);
-      --blue-neon: #2d8cff;
-      --magenta: #ff2a85;
-      --magenta-dim: rgba(255, 42, 133, 0.22);
-      --amber: #ffb800;
-      --amber-dim: rgba(255, 184, 0, 0.22);
-      --green: #00ff9d;
+      --cyan:           #00f0ff;
+      --cyan-dim:       rgba(0,240,255,0.22);
+      --blue-neon:      #2d8cff;
+      --magenta:        #ff2a85;
+      --magenta-dim:    rgba(255,42,133,0.20);
+      --amber:          #ffb800;
+      --amber-dim:      rgba(255,184,0,0.20);
+      --green:          #00ff9d;
 
-      --text-main: #eaf4ff;
-      --text-muted: #87a6d1;
-      --border-line: rgba(0, 240, 255, 0.24);
-      --border-strong: rgba(0, 240, 255, 0.65);
+      --text-main:      #eaf4ff;
+      --text-muted:     #87a6d1;
+      --border:         rgba(0,240,255,0.22);
+      --border-strong:  rgba(0,240,255,0.60);
 
-      --font-display: "Rajdhani", "Orbitron", "Segoe UI", system-ui, -apple-system, sans-serif;
-      --font-mono: "JetBrains Mono", "Cascadia Code", "Fira Code", Consolas, monospace;
-      --font-sans: "Inter", "Segoe UI", system-ui, -apple-system, sans-serif;
+      --ff-display: "Rajdhani","Orbitron","Segoe UI",system-ui,sans-serif;
+      --ff-mono:    "JetBrains Mono","Cascadia Code","Fira Code",Consolas,monospace;
+      --ff-sans:    "Inter","Segoe UI",system-ui,sans-serif;
 
-      --chamfer-sm: polygon(10px 0, 100% 0, 100% calc(100% - 10px), calc(100% - 10px) 100%, 0 100%, 0 10px);
-      --chamfer-md: polygon(18px 0, 100% 0, 100% calc(100% - 18px), calc(100% - 18px) 100%, 0 100%, 0 18px);
-      --chamfer-lg: polygon(26px 0, 100% 0, 100% calc(100% - 26px), calc(100% - 26px) 100%, 0 100%, 0 26px);
+      --ch-sm: polygon(10px 0,100% 0,100% calc(100% - 10px),calc(100% - 10px) 100%,0 100%,0 10px);
+      --ch-md: polygon(18px 0,100% 0,100% calc(100% - 18px),calc(100% - 18px) 100%,0 100%,0 18px);
+      --ch-lg: polygon(26px 0,100% 0,100% calc(100% - 26px),calc(100% - 26px) 100%,0 100%,0 26px);
 
-      --ease-hud: cubic-bezier(0.16, 1, 0.3, 1);
+      --ease: cubic-bezier(0.16,1,0.3,1);
     }
 
-    *, *::before, *::after {
-      box-sizing: border-box;
-      margin: 0;
-      padding: 0;
-    }
-
-    html {
-      scroll-behavior: smooth;
-      background-color: var(--bg-void);
-      color: var(--text-main);
-      font-family: var(--font-sans);
-      overflow-x: hidden;
-    }
-
-    body {
-      min-height: 100vh;
+    *,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+    html{scroll-behavior:smooth;background:var(--bg-void);color:var(--text-main);font-family:var(--ff-sans);overflow-x:hidden}
+    body{
+      min-height:100vh;
       background:
-        radial-gradient(circle at 18% 12%, rgba(45, 140, 255, 0.16), transparent 42%),
-        radial-gradient(circle at 82% 35%, rgba(255, 42, 133, 0.10), transparent 40%),
-        radial-gradient(circle at 50% 85%, rgba(0, 240, 255, 0.11), transparent 45%),
-        linear-gradient(180deg, var(--bg-void) 0%, var(--bg-deep) 52%, var(--bg-void) 100%);
-      line-height: 1.6;
-      position: relative;
-      overflow-x: hidden;
-    }
-
-    /* Custom Scrollbar */
-    ::-webkit-scrollbar { width: 8px; }
-    ::-webkit-scrollbar-track { background: var(--bg-void); }
-    ::-webkit-scrollbar-thumb {
-      background: linear-gradient(180deg, var(--cyan), var(--blue-neon));
-      border-radius: 2px;
-    }
-
-    /* ==========================================================================
-       02. AMBIENT CYBERPUNK OVERLAYS (GRID, SCANLINES, PARALLAX ORBS, FX CANVAS)
-       ========================================================================== */
-    .cyber-grid-layer {
-      position: fixed;
-      inset: -10%;
-      z-index: 0;
-      pointer-events: none;
-      background-image:
-        linear-gradient(rgba(0, 240, 255, 0.045) 1px, transparent 1px),
-        linear-gradient(90deg, rgba(0, 240, 255, 0.045) 1px, transparent 1px);
-      background-size: 48px 48px;
-      mask-image: radial-gradient(ellipse at center, black 35%, transparent 85%);
-      transform: translate3d(0, var(--parallax-grid, 0px), 0);
-      will-change: transform;
-    }
-
-    .scanline-overlay {
-      position: fixed;
-      inset: 0;
-      z-index: 9990;
-      pointer-events: none;
-      background: repeating-linear-gradient(
-        to bottom,
-        rgba(255, 255, 255, 0) 0px,
-        rgba(255, 255, 255, 0) 2px,
-        rgba(0, 240, 255, 0.024) 3px,
-        rgba(0, 0, 0, 0.06) 4px
-      );
-      opacity: 0.55;
-    }
-
-    #click-fx-canvas {
-      position: fixed;
-      inset: 0;
-      width: 100%;
-      height: 100%;
-      z-index: 9999;
-      pointer-events: none;
-    }
-
-    /* ==========================================================================
-       03. TOP GTA-V / CYBERPUNK HUD BAR
-       ========================================================================== */
-    .top-hud {
-      position: fixed;
-      top: 0;
-      left: 0;
-      right: 0;
-      z-index: 1000;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 1rem;
-      padding: 0.75rem clamp(1rem, 4vw, 2.5rem);
-      background: rgba(4, 11, 24, 0.82);
-      backdrop-filter: blur(12px);
-      border-bottom: 1px solid var(--border-line);
-    }
-
-    .hud-brand {
-      display: flex;
-      align-items: center;
-      gap: 0.75rem;
-      font-family: var(--font-mono);
-      font-size: 0.85rem;
-      letter-spacing: 0.14em;
-      color: var(--cyan);
-      text-transform: uppercase;
-      white-space: nowrap;
-    }
-
-    .hud-pulse-dot {
-      width: 9px;
-      height: 9px;
-      background: var(--cyan);
-      border-radius: 50%;
-      box-shadow: 0 0 10px var(--cyan), 0 0 20px var(--cyan);
-      animation: hudPulse 1.8s infinite ease-in-out;
-    }
-
-    .top-nav {
-      display: flex;
-      align-items: center;
-      gap: 0.45rem;
-      flex-wrap: wrap;
-      justify-content: flex-end;
-    }
-
-    .hud-nav-pill {
-      font-family: var(--font-mono);
-      font-size: 0.75rem;
-      letter-spacing: 0.08em;
-      text-decoration: none;
-      color: var(--text-muted);
-      padding: 0.38rem 0.78rem;
-      border: 1px solid rgba(0, 240, 255, 0.18);
-      background: rgba(13, 34, 68, 0.42);
-      clip-path: var(--chamfer-sm);
-      transition: color 0.2s var(--ease-hud), background 0.2s var(--ease-hud), border-color 0.2s var(--ease-hud), transform 0.2s var(--ease-hud);
-    }
-
-    .hud-nav-pill:hover,
-    .hud-nav-pill.is-active {
-      color: var(--bg-void);
-      background: var(--cyan);
-      border-color: var(--cyan);
-      font-weight: 700;
-      transform: translateY(-1px);
-    }
-
-    /* ==========================================================================
-       04. MAIN LAYOUT & SECTION CONTAINERS
-       ========================================================================== */
-    main {
-      position: relative;
-      z-index: 2;
-      padding-top: 4rem;
-    }
-
-    .hud-section {
-      position: relative;
-      min-height: 92vh;
-      display: flex;
-      flex-direction: column;
-      justify-content: space-between;
-      padding: clamp(2.5rem, 6vw, 4.5rem) clamp(1rem, 4vw, 2.5rem) 0;
-      overflow: hidden;
-    }
-
-    .section-inner {
-      width: 100%;
-      max-width: 1180px;
-      margin: 0 auto;
-      position: relative;
-      z-index: 3;
-      padding-bottom: 2.5rem;
-    }
-
-    /* Chamfered Card Wrapper & Inner Surface */
-    .chamfer-shell {
-      position: relative;
-      filter: drop-shadow(0 0 18px rgba(0, 240, 255, 0.12));
-      transition: filter 0.3s var(--ease-hud), transform 0.35s var(--ease-hud);
-    }
-
-    .chamfer-shell:hover {
-      filter: drop-shadow(0 0 24px rgba(0, 240, 255, 0.28));
-    }
-
-    .chamfer-panel {
-      background: var(--bg-panel-alpha);
-      backdrop-filter: blur(14px);
-      clip-path: var(--chamfer-lg);
-      border: 1px solid var(--border-line);
-      position: relative;
-      overflow: hidden;
-    }
-
-    .chamfer-panel::before {
-      content: "";
-      position: absolute;
-      inset: 0;
-      pointer-events: none;
-      background: linear-gradient(125deg, rgba(0, 240, 255, 0.12), transparent 36%, transparent 72%, rgba(255, 42, 133, 0.09));
-    }
-
-    /* GTA V Corner Accent Bars */
-    .corner-accent {
-      position: absolute;
-      top: 0;
-      left: 0;
-      width: 110px;
-      height: 3px;
-      background: linear-gradient(90deg, var(--cyan), var(--magenta), transparent);
-    }
-
-    /* ==========================================================================
-       05. SECTION 01: HERO BACKGROUND VIDEO + PROFILE DOSSIER
-       ========================================================================== */
-    .hero-video-stage {
-      position: absolute;
-      inset: 0;
-      z-index: 1;
-      overflow: hidden;
-    }
-
-    .hero-video-stage video {
-      width: 100%;
-      height: 100%;
-      object-fit: cover;
-      opacity: 0.34;
-      filter: saturate(1.25) contrast(1.1) hue-rotate(190deg);
-      transition: opacity 0.5s ease;
-    }
-
-    .hero-video-stage.is-fallback video {
-      opacity: 0;
-    }
-
-    /* Animated fallback backdrop when assets/bg-animation.mp4 is absent */
-    .video-fallback-fx {
-      position: absolute;
-      inset: 0;
-      background:
-        radial-gradient(circle at 75% 28%, rgba(0, 240, 255, 0.22), transparent 40%),
-        radial-gradient(circle at 20% 70%, rgba(255, 42, 133, 0.16), transparent 45%),
-        linear-gradient(135deg, rgba(4, 11, 24, 0.94), rgba(13, 34, 68, 0.78));
-      pointer-events: none;
-    }
-
-    .radar-ring {
-      position: absolute;
-      right: -120px;
-      top: 8%;
-      width: 540px;
-      height: 540px;
-      border-radius: 50%;
-      border: 1px dashed rgba(0, 240, 255, 0.22);
-      box-shadow: inset 0 0 80px rgba(0, 240, 255, 0.08);
-      animation: spinSlow 36s linear infinite;
-      pointer-events: none;
-    }
-
-    .radar-ring::after {
-      content: "";
-      position: absolute;
-      inset: 48px;
-      border-radius: 50%;
-      border: 1px solid rgba(255, 42, 133, 0.18);
-    }
-
-    .hero-video-scrim {
-      position: absolute;
-      inset: 0;
-      background: linear-gradient(180deg, rgba(4, 11, 24, 0.58) 0%, rgba(4, 11, 24, 0.78) 60%, var(--bg-void) 100%);
-      pointer-events: none;
-    }
-
-    .hero-grid {
-      display: grid;
-      grid-template-columns: 1.25fr 0.95fr;
-      gap: 1.75rem;
-      align-items: stretch;
-    }
-
-    .dossier-card {
-      padding: clamp(1.5rem, 3.2vw, 2.4rem);
-      display: flex;
-      flex-direction: column;
-      justify-content: space-between;
-      gap: 1.5rem;
-    }
-
-    .hud-tag-row {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      gap: 0.65rem;
-    }
-
-    .hud-tag {
-      font-family: var(--font-mono);
-      font-size: 0.74rem;
-      letter-spacing: 0.12em;
-      text-transform: uppercase;
-      padding: 0.28rem 0.68rem;
-      clip-path: var(--chamfer-sm);
-      background: var(--cyan-dim);
-      color: var(--cyan);
-      border: 1px solid rgba(0, 240, 255, 0.45);
-    }
-
-    .hud-tag--amber {
-      background: var(--amber-dim);
-      color: var(--amber);
-      border-color: rgba(255, 184, 0, 0.45);
-    }
-
-    .hud-tag--magenta {
-      background: var(--magenta-dim);
-      color: var(--magenta);
-      border-color: rgba(255, 42, 133, 0.45);
-    }
-
-    .profile-head {
-      display: flex;
-      align-items: center;
-      gap: 1.35rem;
-      flex-wrap: wrap;
-    }
-
-    .avatar-frame {
-      position: relative;
-      width: 108px;
-      height: 108px;
-      flex-shrink: 0;
-      padding: 4px;
-      clip-path: var(--chamfer-md);
-      background: linear-gradient(135deg, var(--cyan), var(--blue-neon), var(--magenta));
-    }
-
-    .avatar-frame img {
-      width: 100%;
-      height: 100%;
-      object-fit: cover;
-      display: block;
-      clip-path: var(--chamfer-md);
-      background: var(--bg-void);
-    }
-
-    .hero-name {
-      font-family: var(--font-display);
-      font-size: clamp(2.1rem, 4.5vw, 3.35rem);
-      font-weight: 800;
-      line-height: 1.05;
-      letter-spacing: 0.04em;
-      text-transform: uppercase;
-      color: var(--text-main);
-      text-shadow: 0 0 24px rgba(0, 240, 255, 0.35);
-      position: relative;
-    }
-
-    .hero-name:hover {
-      animation: glitchFlicker 0.35s steps(2, end);
-    }
-
-    .hero-handle {
-      font-family: var(--font-mono);
-      font-size: 1rem;
-      color: var(--cyan);
-      margin-top: 0.25rem;
-      display: inline-block;
-      text-decoration: none;
-    }
-
-    .hero-handle:hover {
-      text-decoration: underline;
-    }
-
-    .hero-bio {
-      font-size: 1.04rem;
-      color: #cfe3ff;
-      max-width: 60ch;
-      border-left: 3px solid var(--cyan);
-      padding-left: 1rem;
-    }
-
-    .action-row {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 0.85rem;
-      align-items: center;
-    }
-
-    .hud-btn {
-      position: relative;
-      display: inline-flex;
-      align-items: center;
-      gap: 0.55rem;
-      font-family: var(--font-mono);
-      font-size: 0.82rem;
-      font-weight: 700;
-      letter-spacing: 0.1em;
-      text-transform: uppercase;
-      text-decoration: none;
-      cursor: pointer;
-      border: 1px solid var(--cyan);
-      padding: 0.78rem 1.3rem;
-      clip-path: var(--chamfer-sm);
-      color: var(--bg-void);
-      background: linear-gradient(90deg, var(--cyan), #49c6ff);
-      transition: transform 0.22s var(--ease-hud), box-shadow 0.22s var(--ease-hud), filter 0.22s ease;
-      overflow: hidden;
-    }
-
-    .hud-btn:hover {
-      transform: translateY(-2px);
-      filter: brightness(1.1);
-    }
-
-    .hud-btn--ghost {
-      background: rgba(7, 21, 43, 0.75);
-      color: var(--cyan);
-      border-color: var(--border-strong);
-    }
-
-    .hud-btn--magenta {
-      background: rgba(255, 42, 133, 0.14);
-      color: #ff6aa8;
-      border-color: rgba(255, 42, 133, 0.65);
-    }
-
-    /* GTA V Mission / Character Stats Panel */
-    .stats-panel {
-      padding: clamp(1.4rem, 3vw, 2rem);
-      display: flex;
-      flex-direction: column;
-      justify-content: space-between;
-      gap: 1.25rem;
-    }
-
-    .panel-kicker {
-      font-family: var(--font-mono);
-      font-size: 0.76rem;
-      letter-spacing: 0.14em;
-      text-transform: uppercase;
-      color: var(--amber);
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      border-bottom: 1px solid var(--border-line);
-      padding-bottom: 0.6rem;
-    }
-
-    .skill-bars {
-      display: grid;
-      gap: 0.95rem;
-    }
-
-    .skill-row-head {
-      display: flex;
-      justify-content: space-between;
-      font-family: var(--font-mono);
-      font-size: 0.8rem;
-      color: var(--text-main);
-      margin-bottom: 0.35rem;
-    }
-
-    .skill-track {
-      height: 9px;
-      background: rgba(4, 11, 24, 0.9);
-      border: 1px solid rgba(0, 240, 255, 0.25);
-      display: grid;
-      grid-template-columns: repeat(5, 1fr);
-      gap: 3px;
-      padding: 1px;
-    }
-
-    .skill-seg {
-      background: rgba(135, 166, 209, 0.14);
-      transition: background 0.55s var(--ease-hud), box-shadow 0.55s var(--ease-hud);
-    }
-
-    .is-visible .skill-seg.is-filled {
-      background: linear-gradient(90deg, var(--blue-neon), var(--cyan));
-      box-shadow: 0 0 8px rgba(0, 240, 255, 0.55);
-    }
-
-    .is-visible .skill-seg.is-filled--amber {
-      background: linear-gradient(90deg, #ff8c00, var(--amber));
-      box-shadow: 0 0 8px rgba(255, 184, 0, 0.45);
-    }
-
-    .video-hud-bar {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 0.6rem;
-      flex-wrap: wrap;
-      padding-top: 0.75rem;
-      border-top: 1px solid var(--border-line);
-      font-family: var(--font-mono);
-      font-size: 0.74rem;
-      color: var(--text-muted);
-    }
-
-    .video-mini-controls {
-      display: flex;
-      gap: 0.45rem;
-    }
-
-    .mini-btn {
-      font-family: var(--font-mono);
-      font-size: 0.72rem;
-      text-transform: uppercase;
-      letter-spacing: 0.08em;
-      padding: 0.34rem 0.68rem;
-      background: rgba(13, 34, 68, 0.85);
-      color: var(--cyan);
-      border: 1px solid var(--border-strong);
-      clip-path: var(--chamfer-sm);
-      cursor: pointer;
-      transition: background 0.2s ease, color 0.2s ease;
-    }
-
-    .mini-btn:hover {
-      background: var(--cyan);
-      color: var(--bg-void);
-    }
-
-    /* ==========================================================================
-       06. SECTION 02: GITHUB TELEMETRY & REPOSITORIES
-       ========================================================================== */
-    .telemetry-grid {
-      display: grid;
-      grid-template-columns: repeat(4, minmax(0, 1fr));
-      gap: 1rem;
-      margin-bottom: 1.5rem;
-    }
-
-    .stat-tile {
-      padding: 1.25rem;
-      background: var(--bg-card-alpha);
-      border: 1px solid var(--border-line);
-      clip-path: var(--chamfer-md);
-      position: relative;
-      transition: transform 0.28s var(--ease-hud), border-color 0.28s ease;
-    }
-
-    .stat-tile:hover {
-      transform: translateY(-4px);
-      border-color: var(--cyan);
-    }
-
-    .stat-tile-label {
-      font-family: var(--font-mono);
-      font-size: 0.74rem;
-      letter-spacing: 0.1em;
-      text-transform: uppercase;
-      color: var(--text-muted);
-    }
-
-    .stat-tile-value {
-      font-family: var(--font-display);
-      font-size: 2.15rem;
-      font-weight: 800;
-      color: var(--cyan);
-      line-height: 1.15;
-      margin-top: 0.35rem;
-    }
-
-    .github-toolbar {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      flex-wrap: wrap;
-      gap: 1rem;
-      margin-bottom: 1.25rem;
-      padding: 0.9rem 1.25rem;
-      background: rgba(7, 21, 43, 0.8);
-      border: 1px solid var(--border-line);
-      clip-path: var(--chamfer-sm);
-    }
-
-    .api-status {
-      font-family: var(--font-mono);
-      font-size: 0.78rem;
-      color: var(--green);
-      display: flex;
-      align-items: center;
-      gap: 0.55rem;
-    }
-
-    .repo-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(290px, 1fr));
-      gap: 1.15rem;
-    }
-
-    .repo-card {
-      display: flex;
-      flex-direction: column;
-      justify-content: space-between;
-      gap: 1rem;
-      padding: 1.4rem;
-      text-decoration: none;
-      color: inherit;
-      background: var(--bg-card-alpha);
-      border: 1px solid var(--border-line);
-      clip-path: var(--chamfer-md);
-      transition: transform 0.28s var(--ease-hud), border-color 0.28s ease, background 0.28s ease;
-      position: relative;
-      overflow: hidden;
-    }
-
-    .repo-card::after {
-      content: "";
-      position: absolute;
-      left: 0;
-      bottom: 0;
-      width: 0;
-      height: 2px;
-      background: linear-gradient(90deg, var(--cyan), var(--magenta));
-      transition: width 0.35s var(--ease-hud);
-    }
-
-    .repo-card:hover {
-      transform: translateY(-5px);
-      border-color: var(--cyan);
-      background: rgba(13, 34, 68, 0.92);
-    }
-
-    .repo-card:hover::after {
-      width: 100%;
-    }
-
-    .repo-head {
-      display: flex;
-      justify-content: space-between;
-      align-items: flex-start;
-      gap: 0.75rem;
-    }
-
-    .repo-title {
-      font-family: var(--font-mono);
-      font-size: 1.05rem;
-      font-weight: 700;
-      color: var(--cyan);
-    }
-
-    .repo-code {
-      font-family: var(--font-mono);
-      font-size: 0.7rem;
-      color: var(--amber);
-      border: 1px solid rgba(255, 184, 0, 0.35);
-      padding: 0.15rem 0.45rem;
-    }
-
-    .repo-desc {
-      color: #c5daf7;
-      font-size: 0.93rem;
-    }
-
-    .repo-meta {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      font-family: var(--font-mono);
-      font-size: 0.78rem;
-      color: var(--text-muted);
-      border-top: 1px solid rgba(0, 240, 255, 0.14);
-      padding-top: 0.75rem;
-    }
-
-    .lang-pill {
-      display: inline-flex;
-      align-items: center;
-      gap: 0.4rem;
-    }
-
-    .lang-dot {
-      width: 9px;
-      height: 9px;
-      border-radius: 50%;
-      background: var(--cyan);
-      box-shadow: 0 0 8px var(--cyan);
-    }
-
-    /* ==========================================================================
-       07. SECTION 03: EXTERNAL LINKS & ANIMATED VIDEO SHOWCASE
-       ========================================================================== */
-    .media-links-grid {
-      display: grid;
-      grid-template-columns: 1fr 1.15fr;
-      gap: 1.5rem;
-      align-items: stretch;
-    }
-
-    .links-stack {
-      display: grid;
-      gap: 0.9rem;
-    }
-
-    .link-card {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 1rem;
-      padding: 1.15rem 1.35rem;
-      text-decoration: none;
-      color: var(--text-main);
-      background: var(--bg-card-alpha);
-      border: 1px solid var(--border-line);
-      clip-path: var(--chamfer-md);
-      transition: transform 0.25s var(--ease-hud), border-color 0.25s ease, background 0.25s ease;
-    }
-
-    .link-card:hover {
-      transform: translateX(6px);
-      border-color: var(--cyan);
-      background: rgba(13, 34, 68, 0.92);
-    }
-
-    .link-card--youtube:hover {
-      border-color: var(--magenta);
-    }
-
-    .link-card-left {
-      display: flex;
-      flex-direction: column;
-      gap: 0.2rem;
-    }
-
-    .link-platform {
-      font-family: var(--font-mono);
-      font-size: 0.74rem;
-      letter-spacing: 0.12em;
-      text-transform: uppercase;
-      color: var(--cyan);
-    }
-
-    .link-card--youtube .link-platform {
-      color: #ff6aa8;
-    }
-
-    .link-title {
-      font-weight: 700;
-      font-size: 1.05rem;
-    }
-
-    .link-sub {
-      font-family: var(--font-mono);
-      font-size: 0.78rem;
-      color: var(--text-muted);
-      word-break: break-all;
-    }
-
-    .link-arrow {
-      font-family: var(--font-mono);
-      font-size: 1.1rem;
-      color: var(--amber);
-      flex-shrink: 0;
-    }
-
-    /* Showcase Video Deck */
-    .showcase-deck {
-      padding: 1.25rem;
-      display: flex;
-      flex-direction: column;
-      gap: 1rem;
-    }
-
-    .video-monitor {
-      position: relative;
-      aspect-ratio: 16 / 9;
-      width: 100%;
-      background: #020812;
-      border: 1px solid var(--border-strong);
-      clip-path: var(--chamfer-md);
-      overflow: hidden;
-    }
-
-    .video-monitor video {
-      position: relative;
-      z-index: 2;
-      width: 100%;
-      height: 100%;
-      object-fit: cover;
-      display: block;
-    }
-
-    .video-monitor.is-fallback video {
-      opacity: 0;
-    }
-
-    .monitor-fallback {
-      position: absolute;
-      inset: 0;
-      z-index: 1;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      text-align: center;
-      padding: 1.5rem;
-      background:
-        radial-gradient(circle at center, rgba(0, 240, 255, 0.18), transparent 60%),
-        repeating-linear-gradient(90deg, rgba(0, 240, 255, 0.05) 0 1px, transparent 1px 28px),
-        linear-gradient(160deg, #040b18, #0d2244);
-    }
-
-    .monitor-sweep {
-      position: absolute;
-      inset: 0;
-      z-index: 3;
-      pointer-events: none;
-      background: linear-gradient(180deg, transparent 0%, rgba(0, 240, 255, 0.14) 50%, transparent 100%);
-      height: 36%;
-      animation: monitorSweep 4.2s linear infinite;
-    }
-
-    .monitor-hud-label {
-      position: absolute;
-      top: 0.75rem;
-      left: 0.85rem;
-      z-index: 4;
-      font-family: var(--font-mono);
-      font-size: 0.7rem;
-      letter-spacing: 0.12em;
-      padding: 0.25rem 0.55rem;
-      background: rgba(4, 11, 24, 0.82);
-      border: 1px solid var(--cyan);
-      color: var(--cyan);
-    }
-
-    /* ==========================================================================
-       08. BOTTOM SECTION HEADER BARS (DISTINCT SECTION SEPARATORS)
-       ========================================================================== */
-    .section-bottom-header {
-      position: relative;
-      z-index: 4;
-      width: 100%;
-      max-width: 1180px;
-      margin: auto auto 0;
-      padding: 1rem 1.35rem;
-      background: linear-gradient(90deg, rgba(7, 21, 43, 0.96), rgba(13, 34, 68, 0.88), rgba(7, 21, 43, 0.96));
-      border-top: 2px solid var(--cyan);
-      border-bottom: 1px solid rgba(0, 240, 255, 0.25);
-      clip-path: polygon(0 0, calc(100% - 22px) 0, 100% 22px, 100% 100%, 22px 100%, 0 calc(100% - 22px));
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 1rem;
-      flex-wrap: wrap;
-      transition: border-color 0.3s ease, box-shadow 0.3s ease;
-    }
-
-    .hud-section.is-active-section .section-bottom-header {
-      border-top-color: var(--amber);
-      box-shadow: 0 -8px 28px rgba(0, 240, 255, 0.16);
-    }
-
-    .bottom-header-id {
-      display: flex;
-      align-items: center;
-      gap: 1rem;
-      flex-wrap: wrap;
-    }
-
-    .sector-code {
-      font-family: var(--font-mono);
-      font-size: 0.88rem;
-      font-weight: 800;
-      letter-spacing: 0.14em;
-      padding: 0.35rem 0.8rem;
-      background: var(--cyan);
-      color: var(--bg-void);
-      clip-path: var(--chamfer-sm);
-    }
-
-    .hud-section.is-active-section .sector-code {
-      background: var(--amber);
-    }
-
-    .sector-title-group h2 {
-      font-family: var(--font-display);
-      font-size: clamp(1.15rem, 2.2vw, 1.5rem);
-      font-weight: 800;
-      letter-spacing: 0.08em;
-      text-transform: uppercase;
-      color: var(--text-main);
-      line-height: 1.1;
-    }
-
-    .sector-title-group p {
-      font-family: var(--font-mono);
-      font-size: 0.74rem;
-      color: var(--text-muted);
-      letter-spacing: 0.06em;
-    }
-
-    .bottom-header-nav {
-      display: flex;
-      align-items: center;
-      gap: 0.5rem;
-      flex-wrap: wrap;
-    }
-
-    .bottom-nav-btn {
-      font-family: var(--font-mono);
-      font-size: 0.74rem;
-      letter-spacing: 0.09em;
-      text-transform: uppercase;
-      text-decoration: none;
-      color: var(--cyan);
-      border: 1px solid rgba(0, 240, 255, 0.38);
-      padding: 0.42rem 0.78rem;
-      background: rgba(4, 11, 24, 0.72);
-      clip-path: var(--chamfer-sm);
-      transition: background 0.2s ease, color 0.2s ease, transform 0.2s ease;
-    }
-
-    .bottom-nav-btn:hover,
-    .bottom-nav-btn.is-current {
-      background: var(--cyan);
-      color: var(--bg-void);
-      font-weight: 700;
-      transform: translateY(-2px);
-    }
-
-    .bottom-nav-btn--next {
-      border-color: rgba(255, 184, 0, 0.55);
-      color: var(--amber);
-    }
-
-    .bottom-nav-btn--next:hover {
-      background: var(--amber);
-      color: var(--bg-void);
-    }
-
-    /* ==========================================================================
-       09. SCROLL REVEAL & KEYFRAMES
-       ========================================================================== */
-    [data-reveal] {
-      opacity: 0;
-      transform: translate3d(-16px, 28px, 0);
-      transition:
-        opacity 0.72s var(--ease-hud),
-        transform 0.72s var(--ease-hud);
-      transition-delay: var(--reveal-delay, 0ms);
-    }
-
-    [data-reveal="right"] {
-      transform: translate3d(20px, 24px, 0);
-    }
-
-    [data-reveal].is-visible {
-      opacity: 1;
-      transform: translate3d(0, 0, 0);
-    }
-
-    @keyframes hudPulse {
-      0%, 100% { opacity: 1; transform: scale(1); }
-      50% { opacity: 0.45; transform: scale(0.82); }
-    }
-
-    @keyframes spinSlow {
-      from { transform: rotate(0deg); }
-      to { transform: rotate(360deg); }
-    }
-
-    @keyframes monitorSweep {
-      0% { transform: translateY(-100%); }
-      100% { transform: translateY(340%); }
-    }
-
-    @keyframes glitchFlicker {
-      0% { text-shadow: 2px 0 var(--magenta), -2px 0 var(--cyan); transform: translate(0); }
-      33% { text-shadow: -3px 0 var(--magenta), 3px 0 var(--cyan); transform: translate(1px, -1px); }
-      66% { text-shadow: 2px 0 var(--amber), -2px 0 var(--blue-neon); transform: translate(-1px, 1px); }
-      100% { text-shadow: 0 0 24px rgba(0, 240, 255, 0.35); transform: translate(0); }
-    }
-
-    /* ==========================================================================
-       10. RESPONSIVE & REDUCED MOTION
-       ========================================================================== */
-    @media (max-width: 960px) {
-      .hero-grid,
-      .media-links-grid {
-        grid-template-columns: 1fr;
-      }
-
-      .telemetry-grid {
-        grid-template-columns: repeat(2, minmax(0, 1fr));
-      }
-    }
-
-    @media (max-width: 600px) {
-      .top-hud {
-        flex-direction: column;
-        align-items: flex-start;
-        padding: 0.65rem 1rem;
-      }
-
-      main {
-        padding-top: 5.5rem;
-      }
-
-      .telemetry-grid {
-        grid-template-columns: 1fr;
-      }
-
-      .section-bottom-header {
-        padding: 0.9rem 1rem;
-      }
-    }
-
-    @media (prefers-reduced-motion: reduce) {
-      html { scroll-behavior: auto; }
-      *, *::before, *::after {
-        animation-duration: 0.01ms !important;
-        animation-iteration-count: 1 !important;
-        transition-duration: 0.01ms !important;
-      }
-      [data-reveal] {
-        opacity: 1 !important;
-        transform: none !important;
-      }
-      .scanline-overlay,
-      .monitor-sweep,
-      .radar-ring {
-        display: none;
-      }
+        radial-gradient(circle at 18% 12%,rgba(45,140,255,.16),transparent 42%),
+        radial-gradient(circle at 82% 35%,rgba(255,42,133,.10),transparent 40%),
+        radial-gradient(circle at 50% 85%,rgba(0,240,255,.11),transparent 45%),
+        linear-gradient(180deg,var(--bg-void) 0%,var(--bg-deep) 52%,var(--bg-void) 100%);
+      line-height:1.6;
+      position:relative;
+      overflow-x:hidden;
+    }
+    ::-webkit-scrollbar{width:7px}
+    ::-webkit-scrollbar-track{background:var(--bg-void)}
+    ::-webkit-scrollbar-thumb{background:linear-gradient(180deg,var(--cyan),var(--blue-neon));border-radius:2px}
+
+    /* =====================================================================
+       FIXED OVERLAYS
+       ===================================================================== */
+    .grid-layer{
+      position:fixed;inset:-10%;z-index:0;pointer-events:none;
+      background-image:linear-gradient(rgba(0,240,255,.04) 1px,transparent 1px),
+                       linear-gradient(90deg,rgba(0,240,255,.04) 1px,transparent 1px);
+      background-size:48px 48px;
+      mask-image:radial-gradient(ellipse at center,black 35%,transparent 85%);
+      transform:translate3d(0,var(--pg,0px),0);will-change:transform;
+    }
+    .scanlines{position:fixed;inset:0;z-index:9988;pointer-events:none;
+      background:repeating-linear-gradient(to bottom,transparent 0px,transparent 2px,rgba(0,240,255,.018) 3px,rgba(0,0,0,.05) 4px);
+      opacity:.55;
+    }
+    #fx-canvas{position:fixed;inset:0;width:100%;height:100%;z-index:9999;pointer-events:none}
+
+    /* =====================================================================
+       TOP HUD NAV
+       ===================================================================== */
+    .top-hud{
+      position:fixed;top:0;left:0;right:0;z-index:1000;
+      display:flex;align-items:center;justify-content:space-between;gap:1rem;
+      padding:.7rem clamp(1rem,4vw,2.5rem);
+      background:rgba(4,11,24,.88);backdrop-filter:blur(14px);
+      border-bottom:1px solid var(--border);
+    }
+    .hud-brand{display:flex;align-items:center;gap:.7rem;font-family:var(--ff-mono);font-size:.82rem;letter-spacing:.14em;color:var(--cyan);text-transform:uppercase;white-space:nowrap}
+    .pulse-dot{width:9px;height:9px;background:var(--cyan);border-radius:50%;box-shadow:0 0 10px var(--cyan),0 0 22px var(--cyan);animation:pulse 1.8s infinite ease-in-out}
+    .top-nav{display:flex;align-items:center;gap:.4rem;flex-wrap:wrap;justify-content:flex-end}
+    .nav-pill{font-family:var(--ff-mono);font-size:.74rem;letter-spacing:.08em;text-decoration:none;color:var(--text-muted);padding:.36rem .72rem;border:1px solid rgba(0,240,255,.18);background:rgba(13,34,68,.44);clip-path:var(--ch-sm);transition:color .2s var(--ease),background .2s var(--ease),transform .2s var(--ease)}
+    .nav-pill:hover,.nav-pill.active{color:var(--bg-void);background:var(--cyan);border-color:var(--cyan);font-weight:700;transform:translateY(-1px)}
+
+    /* =====================================================================
+       MAIN LAYOUT
+       ===================================================================== */
+    main{position:relative;z-index:2;padding-top:4rem}
+    .hud-sec{position:relative;min-height:100vh;display:flex;flex-direction:column;justify-content:space-between;padding:clamp(2.5rem,6vw,4.5rem) clamp(1rem,4vw,2.5rem) 0;overflow:hidden}
+    .sec-inner{width:100%;max-width:1180px;margin:0 auto;position:relative;z-index:3;padding-bottom:2.5rem}
+
+    /* Chamfer panels */
+    .cshell{position:relative;filter:drop-shadow(0 0 16px rgba(0,240,255,.10));transition:filter .3s var(--ease)}
+    .cshell:hover{filter:drop-shadow(0 0 26px rgba(0,240,255,.26))}
+    .cpanel{background:var(--bg-panel-alpha);backdrop-filter:blur(14px);clip-path:var(--ch-lg);border:1px solid var(--border);position:relative;overflow:hidden}
+    .cpanel::before{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(125deg,rgba(0,240,255,.10),transparent 36%,transparent 72%,rgba(255,42,133,.07))}
+    .corner-bar{position:absolute;top:0;left:0;width:110px;height:3px;background:linear-gradient(90deg,var(--cyan),var(--magenta),transparent)}
+
+    /* Tags & buttons */
+    .tag{font-family:var(--ff-mono);font-size:.72rem;letter-spacing:.12em;text-transform:uppercase;padding:.26rem .62rem;clip-path:var(--ch-sm);background:var(--cyan-dim);color:var(--cyan);border:1px solid rgba(0,240,255,.42)}
+    .tag-amber{background:var(--amber-dim);color:var(--amber);border-color:rgba(255,184,0,.42)}
+    .tag-mag{background:var(--magenta-dim);color:var(--magenta);border-color:rgba(255,42,133,.42)}
+
+    .btn{position:relative;display:inline-flex;align-items:center;gap:.5rem;font-family:var(--ff-mono);font-size:.8rem;font-weight:700;letter-spacing:.1em;text-transform:uppercase;text-decoration:none;cursor:pointer;border:1px solid var(--cyan);padding:.72rem 1.25rem;clip-path:var(--ch-sm);color:var(--bg-void);background:linear-gradient(90deg,var(--cyan),#49c6ff);transition:transform .22s var(--ease),filter .22s ease}
+    .btn:hover{transform:translateY(-2px);filter:brightness(1.12)}
+    .btn-ghost{background:rgba(7,21,43,.78);color:var(--cyan);border-color:var(--border-strong)}
+    .btn-mag{background:rgba(255,42,133,.12);color:#ff6aa8;border-color:rgba(255,42,133,.60)}
+    .btn-amber{background:rgba(255,184,0,.12);color:var(--amber);border-color:rgba(255,184,0,.60)}
+
+    /* =====================================================================
+       SECTION 01 — HERO
+       ===================================================================== */
+    #hero-bg-canvas{position:absolute;inset:0;width:100%;height:100%;z-index:1;pointer-events:none;opacity:.85}
+    .hero-scrim{position:absolute;inset:0;z-index:2;background:linear-gradient(180deg,rgba(4,11,24,.55) 0%,rgba(4,11,24,.72) 60%,var(--bg-void) 100%);pointer-events:none}
+    .radar-ring{position:absolute;right:-100px;top:5%;width:520px;height:520px;border-radius:50%;border:1px dashed rgba(0,240,255,.18);box-shadow:inset 0 0 70px rgba(0,240,255,.06);animation:spin 38s linear infinite;pointer-events:none;z-index:1}
+    .radar-ring::after{content:"";position:absolute;inset:50px;border-radius:50%;border:1px solid rgba(255,42,133,.14)}
+
+    .hero-grid{display:grid;grid-template-columns:1.2fr 1fr;gap:1.75rem;align-items:stretch}
+    .dossier{padding:clamp(1.5rem,3.2vw,2.4rem);display:flex;flex-direction:column;justify-content:space-between;gap:1.5rem}
+    .tag-row{display:flex;flex-wrap:wrap;gap:.6rem}
+
+    /* Avatar */
+    .av-frame{position:relative;width:108px;height:108px;flex-shrink:0;padding:4px;clip-path:var(--ch-md);background:linear-gradient(135deg,var(--cyan),var(--blue-neon),var(--magenta))}
+    .av-frame img{width:100%;height:100%;object-fit:cover;display:block;clip-path:var(--ch-md);background:var(--bg-void)}
+    .av-pulse{position:absolute;inset:-6px;border-radius:50%;border:2px solid var(--cyan);opacity:.35;animation:avPulse 2.4s ease-in-out infinite}
+
+    /* Hero text animations */
+    .hero-name{font-family:var(--ff-display);font-size:clamp(2rem,4.5vw,3.2rem);font-weight:800;line-height:1.05;letter-spacing:.04em;text-transform:uppercase;color:var(--text-main)}
+    /* Glitch on hover */
+    .hero-name:hover{animation:glitch .35s steps(2,end)}
+
+    /* Typewriter cursor */
+    .typewriter{display:inline-block;font-family:var(--ff-mono);font-size:1rem;color:var(--cyan);border-right:2px solid var(--cyan);padding-right:3px;white-space:nowrap;overflow:hidden;animation:blink .75s step-end infinite}
+
+    .hero-bio{font-size:1rem;color:#cfe3ff;border-left:3px solid var(--cyan);padding-left:1rem}
+    .action-row{display:flex;flex-wrap:wrap;gap:.8rem;align-items:center}
+
+    /* GTA Stats panel */
+    .stats-panel{padding:clamp(1.4rem,3vw,2rem);display:flex;flex-direction:column;justify-content:space-between;gap:1.2rem}
+    .kicker{font-family:var(--ff-mono);font-size:.74rem;letter-spacing:.14em;text-transform:uppercase;color:var(--amber);display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid var(--border);padding-bottom:.55rem}
+    .skill-bars{display:grid;gap:.9rem}
+    .sk-head{display:flex;justify-content:space-between;font-family:var(--ff-mono);font-size:.78rem;color:var(--text-main);margin-bottom:.3rem}
+    .sk-track{height:9px;background:rgba(4,11,24,.9);border:1px solid rgba(0,240,255,.22);display:grid;grid-template-columns:repeat(5,1fr);gap:3px;padding:1px}
+    .sk-seg{background:rgba(135,166,209,.12);transition:background .6s var(--ease),box-shadow .6s var(--ease)}
+    .is-visible .sk-seg.on{background:linear-gradient(90deg,var(--blue-neon),var(--cyan));box-shadow:0 0 8px rgba(0,240,255,.5)}
+    .is-visible .sk-seg.on-a{background:linear-gradient(90deg,#ff8c00,var(--amber));box-shadow:0 0 8px rgba(255,184,0,.4)}
+
+    .vhud-bar{display:flex;align-items:center;justify-content:space-between;gap:.6rem;flex-wrap:wrap;padding-top:.7rem;border-top:1px solid var(--border);font-family:var(--ff-mono);font-size:.72rem;color:var(--text-muted)}
+    .mini-controls{display:flex;gap:.4rem}
+    .mini-btn{font-family:var(--ff-mono);font-size:.7rem;text-transform:uppercase;letter-spacing:.08em;padding:.3rem .62rem;background:rgba(13,34,68,.88);color:var(--cyan);border:1px solid var(--border-strong);clip-path:var(--ch-sm);cursor:pointer;transition:background .2s,color .2s}
+    .mini-btn:hover{background:var(--cyan);color:var(--bg-void)}
+
+    /* =====================================================================
+       SECTION 02 — GITHUB
+       ===================================================================== */
+    .gh-toolbar{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:1rem;margin-bottom:1.25rem;padding:.85rem 1.2rem;background:rgba(7,21,43,.82);border:1px solid var(--border);clip-path:var(--ch-sm)}
+    .api-status{font-family:var(--ff-mono);font-size:.76rem;color:var(--green);display:flex;align-items:center;gap:.5rem}
+    .tele-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:1rem;margin-bottom:1.5rem}
+    .stat-tile{padding:1.2rem;background:var(--bg-card-alpha);border:1px solid var(--border);clip-path:var(--ch-md);transition:transform .28s var(--ease),border-color .28s ease}
+    .stat-tile:hover{transform:translateY(-4px);border-color:var(--cyan)}
+    .st-label{font-family:var(--ff-mono);font-size:.72rem;letter-spacing:.1em;text-transform:uppercase;color:var(--text-muted)}
+    .st-val{font-family:var(--ff-display);font-size:2.1rem;font-weight:800;color:var(--cyan);line-height:1.15;margin-top:.3rem}
+    .repo-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(285px,1fr));gap:1.1rem}
+    .repo-card{display:flex;flex-direction:column;justify-content:space-between;gap:1rem;padding:1.35rem;text-decoration:none;color:inherit;background:var(--bg-card-alpha);border:1px solid var(--border);clip-path:var(--ch-md);transition:transform .28s var(--ease),border-color .28s ease,background .28s ease;position:relative;overflow:hidden}
+    .repo-card::after{content:"";position:absolute;left:0;bottom:0;width:0;height:2px;background:linear-gradient(90deg,var(--cyan),var(--magenta));transition:width .35s var(--ease)}
+    .repo-card:hover{transform:translateY(-5px);border-color:var(--cyan);background:rgba(13,34,68,.94)}
+    .repo-card:hover::after{width:100%}
+    .repo-head{display:flex;justify-content:space-between;align-items:flex-start;gap:.7rem}
+    .repo-title{font-family:var(--ff-mono);font-size:1.02rem;font-weight:700;color:var(--cyan)}
+    .repo-code{font-family:var(--ff-mono);font-size:.68rem;color:var(--amber);border:1px solid rgba(255,184,0,.32);padding:.12rem .4rem}
+    .repo-desc{color:#c5daf7;font-size:.91rem;margin-top:.6rem}
+    .repo-meta{display:flex;align-items:center;justify-content:space-between;font-family:var(--ff-mono);font-size:.76rem;color:var(--text-muted);border-top:1px solid rgba(0,240,255,.12);padding-top:.7rem}
+    .lang-pill{display:inline-flex;align-items:center;gap:.38rem}
+    .lang-dot{width:9px;height:9px;border-radius:50%;background:var(--cyan);box-shadow:0 0 7px var(--cyan)}
+
+    /* =====================================================================
+       SECTION 03 — LINKS & SHOWCASE CANVAS VIDEO
+       ===================================================================== */
+    .media-grid{display:grid;grid-template-columns:1fr 1.1fr;gap:1.5rem;align-items:stretch}
+    .links-stack{display:grid;gap:.85rem}
+    .link-card{display:flex;align-items:center;justify-content:space-between;gap:1rem;padding:1.1rem 1.3rem;text-decoration:none;color:var(--text-main);background:var(--bg-card-alpha);border:1px solid var(--border);clip-path:var(--ch-md);transition:transform .25s var(--ease),border-color .25s ease,background .25s ease}
+    .link-card:hover{transform:translateX(6px);border-color:var(--cyan);background:rgba(13,34,68,.94)}
+    .link-card.yt:hover{border-color:var(--magenta)}
+    .lc-left{display:flex;flex-direction:column;gap:.18rem}
+    .lc-plat{font-family:var(--ff-mono);font-size:.72rem;letter-spacing:.12em;text-transform:uppercase;color:var(--cyan)}
+    .yt .lc-plat{color:#ff6aa8}
+    .lc-title{font-weight:700;font-size:1.03rem}
+    .lc-sub{font-family:var(--ff-mono);font-size:.76rem;color:var(--text-muted);word-break:break-all}
+    .lc-arrow{font-family:var(--ff-mono);font-size:1.1rem;color:var(--amber);flex-shrink:0}
+
+    /* Canvas Showcase Monitor */
+    .showcase-deck{padding:1.2rem;display:flex;flex-direction:column;gap:1rem}
+    .monitor{position:relative;aspect-ratio:16/9;width:100%;background:#020812;border:1px solid var(--border-strong);clip-path:var(--ch-md);overflow:hidden}
+    #showcase-canvas{position:absolute;inset:0;width:100%;height:100%;display:block;z-index:1}
+    .monitor-label{position:absolute;top:.7rem;left:.8rem;z-index:4;font-family:var(--ff-mono);font-size:.68rem;letter-spacing:.12em;padding:.22rem .5rem;background:rgba(4,11,24,.84);border:1px solid var(--cyan);color:var(--cyan)}
+    .monitor-sweep{position:absolute;inset:0;z-index:3;pointer-events:none;background:linear-gradient(180deg,transparent 0%,rgba(0,240,255,.13) 50%,transparent 100%);height:36%;animation:sweep 4.2s linear infinite}
+    .monitor-corners span{position:absolute;width:16px;height:16px;border-color:var(--cyan);border-style:solid;z-index:4}
+    .monitor-corners .tl{top:6px;left:6px;border-width:2px 0 0 2px}
+    .monitor-corners .tr{top:6px;right:6px;border-width:2px 2px 0 0}
+    .monitor-corners .bl{bottom:6px;left:6px;border-width:0 0 2px 2px}
+    .monitor-corners .br{bottom:6px;right:6px;border-width:0 2px 2px 0}
+
+    /* =====================================================================
+       BOTTOM SECTION HEADERS
+       ===================================================================== */
+    .sec-bottom{position:relative;z-index:4;width:100%;max-width:1180px;margin:auto auto 0;padding:1rem 1.3rem;background:linear-gradient(90deg,rgba(7,21,43,.96),rgba(13,34,68,.9),rgba(7,21,43,.96));border-top:2px solid var(--cyan);border-bottom:1px solid rgba(0,240,255,.22);clip-path:polygon(0 0,calc(100% - 22px) 0,100% 22px,100% 100%,22px 100%,0 calc(100% - 22px));display:flex;align-items:center;justify-content:space-between;gap:1rem;flex-wrap:wrap;transition:border-color .3s ease,box-shadow .3s ease}
+    .is-active .sec-bottom{border-top-color:var(--amber);box-shadow:0 -8px 28px rgba(0,240,255,.14)}
+    .sb-id{display:flex;align-items:center;gap:1rem;flex-wrap:wrap}
+    .sec-code{font-family:var(--ff-mono);font-size:.86rem;font-weight:800;letter-spacing:.14em;padding:.32rem .78rem;background:var(--cyan);color:var(--bg-void);clip-path:var(--ch-sm)}
+    .is-active .sec-code{background:var(--amber)}
+    .sb-titles h2{font-family:var(--ff-display);font-size:clamp(1.1rem,2.2vw,1.45rem);font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:var(--text-main);line-height:1.1}
+    .sb-titles p{font-family:var(--ff-mono);font-size:.72rem;color:var(--text-muted);letter-spacing:.06em}
+    .sb-nav{display:flex;align-items:center;gap:.45rem;flex-wrap:wrap}
+    .sb-btn{font-family:var(--ff-mono);font-size:.72rem;letter-spacing:.09em;text-transform:uppercase;text-decoration:none;color:var(--cyan);border:1px solid rgba(0,240,255,.36);padding:.38rem .72rem;background:rgba(4,11,24,.74);clip-path:var(--ch-sm);transition:background .2s,color .2s,transform .2s}
+    .sb-btn:hover,.sb-btn.cur{background:var(--cyan);color:var(--bg-void);font-weight:700;transform:translateY(-2px)}
+    .sb-btn-nxt{border-color:rgba(255,184,0,.5);color:var(--amber)}
+    .sb-btn-nxt:hover{background:var(--amber);color:var(--bg-void)}
+
+    /* =====================================================================
+       FOOTER
+       ===================================================================== */
+    .site-footer{
+      position:relative;z-index:3;
+      background:linear-gradient(0deg,rgba(4,11,24,.98) 0%,rgba(7,21,43,.92) 100%);
+      border-top:1px solid var(--border);
+      padding:clamp(2rem,5vw,3.5rem) clamp(1rem,4vw,2.5rem) 1.5rem;
+    }
+    .footer-inner{max-width:1180px;margin:0 auto;display:grid;grid-template-columns:1.5fr 1fr 1fr;gap:2rem}
+    .footer-brand{display:flex;flex-direction:column;gap:.85rem}
+    .footer-logo{font-family:var(--ff-display);font-size:1.55rem;font-weight:800;letter-spacing:.06em;text-transform:uppercase}
+    .footer-logo span{color:var(--cyan);text-shadow:0 0 16px rgba(0,240,255,.5)}
+    .footer-tagline{font-family:var(--ff-mono);font-size:.8rem;color:var(--text-muted);line-height:1.6;max-width:36ch}
+    .footer-status{display:flex;align-items:center;gap:.5rem;font-family:var(--ff-mono);font-size:.74rem;color:var(--green)}
+
+    .footer-col h3{font-family:var(--ff-mono);font-size:.74rem;letter-spacing:.14em;text-transform:uppercase;color:var(--amber);margin-bottom:.85rem;padding-bottom:.45rem;border-bottom:1px solid var(--border)}
+    .footer-links{display:flex;flex-direction:column;gap:.6rem}
+    .footer-links a{display:inline-flex;align-items:center;gap:.5rem;font-family:var(--ff-mono);font-size:.82rem;color:var(--text-muted);text-decoration:none;transition:color .2s ease,transform .2s ease}
+    .footer-links a:hover{color:var(--cyan);transform:translateX(4px)}
+    .footer-links .link-icon{font-size:.7rem;color:var(--cyan)}
+
+    .footer-contact-row{display:flex;align-items:flex-start;gap:.55rem;font-family:var(--ff-mono);font-size:.8rem;color:var(--text-muted);margin-bottom:.5rem}
+    .footer-contact-row .label{color:var(--cyan);min-width:5rem}
+    .footer-contact-row a{color:var(--text-muted);text-decoration:none;transition:color .2s}
+    .footer-contact-row a:hover{color:var(--cyan)}
+
+    .footer-divider{max-width:1180px;margin:1.5rem auto 1.2rem;height:1px;background:linear-gradient(90deg,transparent,var(--border),var(--cyan),var(--border),transparent)}
+    .footer-bottom{max-width:1180px;margin:0 auto;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:.75rem}
+    .footer-copy{font-family:var(--ff-mono);font-size:.74rem;color:var(--text-muted)}
+    .footer-copy span{color:var(--cyan)}
+    .footer-build{font-family:var(--ff-mono);font-size:.72rem;color:var(--text-muted);letter-spacing:.06em}
+    .footer-build span{color:var(--amber)}
+
+    /* =====================================================================
+       TEXT ANIMATION CLASSES
+       ===================================================================== */
+    /* Neon flicker */
+    .neon-flicker{animation:neonFlicker 4s linear infinite}
+
+    /* Scramble text — set by JS */
+    .scramble{display:inline-block}
+
+    /* Letter reveal */
+    .letter-reveal .lr-char{display:inline-block;opacity:0;transform:translateY(20px);animation:lrIn .5s var(--ease) forwards;animation-delay:var(--d,0ms)}
+
+    /* Glowing pulse on stat values */
+    .glow-num{animation:glowNum 2.5s ease-in-out infinite}
+
+    /* =====================================================================
+       SCROLL REVEAL
+       ===================================================================== */
+    [data-r]{opacity:0;transform:translate3d(-16px,28px,0);transition:opacity .72s var(--ease),transform .72s var(--ease);transition-delay:var(--rd,0ms)}
+    [data-r="rt"]{transform:translate3d(20px,24px,0)}
+    [data-r].is-visible{opacity:1;transform:translate3d(0,0,0)}
+
+    /* =====================================================================
+       KEYFRAMES
+       ===================================================================== */
+    @keyframes pulse{0%,100%{opacity:1;transform:scale(1)}50%{opacity:.4;transform:scale(.82)}}
+    @keyframes spin{from{transform:rotate(0deg)}to{transform:rotate(360deg)}}
+    @keyframes sweep{0%{transform:translateY(-100%)}100%{transform:translateY(340%)}}
+    @keyframes glitch{
+      0%{text-shadow:2px 0 var(--magenta),-2px 0 var(--cyan);transform:translate(0)}
+      33%{text-shadow:-3px 0 var(--magenta),3px 0 var(--cyan);transform:translate(1px,-1px)}
+      66%{text-shadow:2px 0 var(--amber),-2px 0 var(--blue-neon);transform:translate(-1px,1px)}
+      100%{text-shadow:0 0 24px rgba(0,240,255,.35);transform:translate(0)}
+    }
+    @keyframes blink{0%,100%{border-color:var(--cyan)}50%{border-color:transparent}}
+    @keyframes avPulse{0%,100%{transform:scale(1);opacity:.35}50%{transform:scale(1.08);opacity:.08}}
+    @keyframes neonFlicker{0%,96%,100%{opacity:1}97%{opacity:.7}98%{opacity:1}99%{opacity:.5}}
+    @keyframes glowNum{0%,100%{text-shadow:0 0 10px rgba(0,240,255,.4)}50%{text-shadow:0 0 22px rgba(0,240,255,.85),0 0 36px rgba(0,240,255,.35)}}
+    @keyframes lrIn{to{opacity:1;transform:translateY(0)}}
+
+    /* =====================================================================
+       RESPONSIVE
+       ===================================================================== */
+    @media(max-width:960px){.hero-grid,.media-grid{grid-template-columns:1fr}.tele-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.footer-inner{grid-template-columns:1fr 1fr}}
+    @media(max-width:640px){.top-hud{flex-direction:column;align-items:flex-start;padding:.6rem 1rem}main{padding-top:5.5rem}.tele-grid{grid-template-columns:1fr}.footer-inner{grid-template-columns:1fr}.hero-grid{gap:1rem}.footer-bottom{flex-direction:column;text-align:center}}
+
+    @media(prefers-reduced-motion:reduce){
+      html{scroll-behavior:auto}
+      *,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}
+      [data-r]{opacity:1!important;transform:none!important}
+      .scanlines,.monitor-sweep,.radar-ring{display:none}
     }
   </style>
 </head>
 <body>
-  <!-- Background Parallax Grid, Scanlines & Interactive Click Canvas -->
-  <div class="cyber-grid-layer" aria-hidden="true"></div>
-  <div class="scanline-overlay" aria-hidden="true"></div>
-  <canvas id="click-fx-canvas" aria-hidden="true"></canvas>
+  <div class="grid-layer" aria-hidden="true"></div>
+  <div class="scanlines" aria-hidden="true"></div>
+  <canvas id="fx-canvas" aria-hidden="true"></canvas>
 
-  <!-- Fixed Top HUD Bar -->
+  <!-- ═══════════════════════════════════════════════════════════════════════
+       TOP HUD
+       ═══════════════════════════════════════════════════════════════════════ -->
   <header class="top-hud">
     <div class="hud-brand">
-      <span class="hud-pulse-dot" aria-hidden="true"></span>
-      <span>SSW // CYBER-HUD v2.6</span>
+      <span class="pulse-dot" aria-hidden="true"></span>
+      <span class="neon-flicker">SSW // CYBER-HUD v3.0</span>
     </div>
-    <nav class="top-nav" aria-label="HUD Quick Navigation">
-      <a class="hud-nav-pill is-active" href="#sec-profile" data-nav="sec-profile">01 // PROFILE</a>
-      <a class="hud-nav-pill" href="#sec-github" data-nav="sec-github">02 // GITHUB</a>
-      <a class="hud-nav-pill" href="#sec-links" data-nav="sec-links">03 // LINKS &amp; MEDIA</a>
+    <nav class="top-nav" aria-label="HUD Navigation">
+      <a class="nav-pill active" href="#sec-profile" data-nav="sec-profile">01 // PROFILE</a>
+      <a class="nav-pill" href="#sec-github"  data-nav="sec-github" >02 // GITHUB</a>
+      <a class="nav-pill" href="#sec-links"   data-nav="sec-links"  >03 // LINKS</a>
+      <a class="nav-pill" href="#sec-footer"  data-nav="sec-footer" >04 // CONTACT</a>
     </nav>
   </header>
 
   <main>
-    <!-- ======================================================================
-         SECTION 01: PROFILE DOSSIER + HERO ANIMATED VIDEO BACKGROUND
-         ====================================================================== -->
-    <section id="sec-profile" class="hud-section is-active-section" data-section="sec-profile">
-      <!-- HOOK 1: HERO BACKGROUND VIDEO (Place assets/bg-animation.mp4 & .webm in /assets/) -->
-      <div class="hero-video-stage" id="hero-video-stage">
-        <div class="video-fallback-fx" aria-hidden="true"></div>
-        <div class="radar-ring" aria-hidden="true"></div>
-        <video id="hero-video" autoplay loop muted playsinline poster="">
-          <source src="assets/bg-animation.webm" type="video/webm">
-          <source src="assets/bg-animation.mp4" type="video/mp4">
-        </video>
-        <div class="hero-video-scrim" aria-hidden="true"></div>
-      </div>
+    <!-- ═══════════════════════════════════════════════════════════════════
+         SECTION 01 — PROFILE DOSSIER
+         ═══════════════════════════════════════════════════════════════════ -->
+    <section id="sec-profile" class="hud-sec is-active" data-section="sec-profile">
+      <canvas id="hero-bg-canvas" aria-hidden="true"></canvas>
+      <div class="radar-ring" aria-hidden="true"></div>
+      <div class="hero-scrim" aria-hidden="true"></div>
 
-      <div class="section-inner">
+      <div class="sec-inner">
         <div class="hero-grid">
-          <!-- Left: Character Dossier Card -->
-          <div class="chamfer-shell" data-reveal>
-            <article class="chamfer-panel dossier-card">
-              <span class="corner-accent" aria-hidden="true"></span>
+          <!-- Left: Dossier -->
+          <div class="cshell" data-r>
+            <article class="cpanel dossier">
+              <span class="corner-bar" aria-hidden="true"></span>
               <div>
-                <div class="hud-tag-row">
-                  <span class="hud-tag">SECTOR 01 // ACTIVE OPERATIVE</span>
-                  <span class="hud-tag hud-tag--amber" id="profile-location">MALAYSIA</span>
-                  <span class="hud-tag hud-tag--magenta">GTA-V // NETRUNNER HUD</span>
+                <div class="tag-row">
+                  <span class="tag">SECTOR 01 // ACTIVE OPERATIVE</span>
+                  <span class="tag tag-amber" id="profile-location">MALAYSIA</span>
+                  <span class="tag tag-mag">NETRUNNER HUD</span>
                 </div>
 
-                <div class="profile-head" style="margin-top: 1.25rem;">
-                  <div class="avatar-frame">
-                    <img
-                      id="profile-avatar"
-                      src="https://avatars.githubusercontent.com/u/237508950?v=4"
-                      alt="Profile Avatar"
-                    >
+                <div style="display:flex;align-items:center;gap:1.3rem;flex-wrap:wrap;margin-top:1.25rem">
+                  <div class="av-frame">
+                    <span class="av-pulse" aria-hidden="true"></span>
+                    <img id="profile-avatar" src="https://avatars.githubusercontent.com/u/237508950?v=4" alt="Code with SSW avatar">
                   </div>
                   <div>
-                    <h1 class="hero-name" id="profile-name">Code with SSW</h1>
-                    <a
-                      id="profile-handle"
-                      class="hero-handle"
-                      href="https://github.com/codewithssw"
-                      target="_blank"
-                      rel="noopener noreferrer"
-                    >@codewithssw</a>
+                    <h1 class="hero-name letter-reveal" id="profile-name" aria-label="Code with SSW">Code&nbsp;with&nbsp;SSW</h1>
+                    <a id="profile-handle" class="typewriter" href="https://github.com/codewithssw" target="_blank" rel="noopener noreferrer">@codewithssw</a>
                   </div>
                 </div>
 
-                <p class="hero-bio" id="profile-bio" style="margin-top: 1.25rem;">
+                <p class="hero-bio scramble" id="profile-bio" style="margin-top:1.25rem" data-original="Y2S1 IT Undergraduate | Creator at Code with SSW 🚀 | Sharpening data structures, algorithms, and technical presentation skills.">
                   Y2S1 IT Undergraduate | Creator at Code with SSW 🚀 | Sharpening data structures, algorithms, and technical presentation skills.
                 </p>
               </div>
 
               <div class="action-row">
-                <a class="hud-btn" href="#sec-github">Access GitHub Telemetry ↓</a>
-                <a
-                  id="hero-youtube-btn"
-                  class="hud-btn hud-btn--magenta"
-                  href="https://www.youtube.com/@codewithssw"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                >YouTube Channel ↗</a>
-                <a
-                  id="hero-github-btn"
-                  class="hud-btn hud-btn--ghost"
-                  href="https://github.com/codewithssw"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                >GitHub Profile ↗</a>
+                <a class="btn" href="#sec-github">GitHub Telemetry ↓</a>
+                <a id="hero-yt-btn" class="btn btn-mag" href="https://www.youtube.com/@codewithssw" target="_blank" rel="noopener noreferrer">YouTube ↗</a>
+                <a id="hero-gh-btn" class="btn btn-ghost" href="https://github.com/codewithssw" target="_blank" rel="noopener noreferrer">Profile ↗</a>
               </div>
             </article>
           </div>
 
-          <!-- Right: GTA V Style Skill Bars & Hero Video Controls -->
-          <div class="chamfer-shell" data-reveal="right" style="--reveal-delay: 120ms;">
-            <aside class="chamfer-panel stats-panel" aria-label="Operative Attributes">
-              <span class="corner-accent" aria-hidden="true"></span>
+          <!-- Right: Skill Bars + Hero Video Controls -->
+          <div class="cshell" data-r="rt" style="--rd:120ms">
+            <aside class="cpanel stats-panel" aria-label="Operative Attributes">
+              <span class="corner-bar" aria-hidden="true"></span>
               <div>
-                <div class="panel-kicker">
+                <div class="kicker">
                   <span>OPERATIVE ATTRIBUTES</span>
                   <span id="profile-joined">SYNCED // OCT 2025</span>
                 </div>
 
-                <div class="skill-bars" style="margin-top: 1.15rem;">
+                <div class="skill-bars" style="margin-top:1.1rem">
                   <div>
-                    <div class="skill-row-head">
-                      <span>DATA STRUCTURES &amp; ALGORITHMS</span>
-                      <span>88 / 100</span>
-                    </div>
-                    <div class="skill-track">
-                      <span class="skill-seg is-filled"></span>
-                      <span class="skill-seg is-filled"></span>
-                      <span class="skill-seg is-filled"></span>
-                      <span class="skill-seg is-filled"></span>
-                      <span class="skill-seg"></span>
+                    <div class="sk-head"><span>DATA STRUCTURES &amp; ALGORITHMS</span><span>88/100</span></div>
+                    <div class="sk-track">
+                      <span class="sk-seg on"></span><span class="sk-seg on"></span><span class="sk-seg on"></span><span class="sk-seg on"></span><span class="sk-seg"></span>
                     </div>
                   </div>
-
                   <div>
-                    <div class="skill-row-head">
-                      <span>PYTHON &amp; LEETCODE ENGINEERING</span>
-                      <span>92 / 100</span>
-                    </div>
-                    <div class="skill-track">
-                      <span class="skill-seg is-filled"></span>
-                      <span class="skill-seg is-filled"></span>
-                      <span class="skill-seg is-filled"></span>
-                      <span class="skill-seg is-filled"></span>
-                      <span class="skill-seg is-filled"></span>
+                    <div class="sk-head"><span>PYTHON &amp; LEETCODE ENGINEERING</span><span>92/100</span></div>
+                    <div class="sk-track">
+                      <span class="sk-seg on"></span><span class="sk-seg on"></span><span class="sk-seg on"></span><span class="sk-seg on"></span><span class="sk-seg on"></span>
                     </div>
                   </div>
-
                   <div>
-                    <div class="skill-row-head">
-                      <span>TECHNICAL PRESENTATION</span>
-                      <span>85 / 100</span>
-                    </div>
-                    <div class="skill-track">
-                      <span class="skill-seg is-filled is-filled--amber"></span>
-                      <span class="skill-seg is-filled is-filled--amber"></span>
-                      <span class="skill-seg is-filled is-filled--amber"></span>
-                      <span class="skill-seg is-filled is-filled--amber"></span>
-                      <span class="skill-seg"></span>
+                    <div class="sk-head"><span>TECHNICAL PRESENTATION</span><span>85/100</span></div>
+                    <div class="sk-track">
+                      <span class="sk-seg on-a"></span><span class="sk-seg on-a"></span><span class="sk-seg on-a"></span><span class="sk-seg on-a"></span><span class="sk-seg"></span>
                     </div>
                   </div>
-
                   <div>
-                    <div class="skill-row-head">
-                      <span>FRONTEND / HUD SYSTEMS</span>
-                      <span>80 / 100</span>
-                    </div>
-                    <div class="skill-track">
-                      <span class="skill-seg is-filled"></span>
-                      <span class="skill-seg is-filled"></span>
-                      <span class="skill-seg is-filled"></span>
-                      <span class="skill-seg is-filled"></span>
-                      <span class="skill-seg"></span>
+                    <div class="sk-head"><span>FRONTEND / HUD SYSTEMS</span><span>80/100</span></div>
+                    <div class="sk-track">
+                      <span class="sk-seg on"></span><span class="sk-seg on"></span><span class="sk-seg on"></span><span class="sk-seg on"></span><span class="sk-seg"></span>
                     </div>
                   </div>
                 </div>
               </div>
 
-              <div class="video-hud-bar">
-                <span id="hero-video-status">BG FEED: FALLBACK CYBER-GRID</span>
-                <div class="video-mini-controls">
-                  <button type="button" class="mini-btn" id="hero-play-toggle">PAUSE BG</button>
-                  <button type="button" class="mini-btn" id="hero-mute-toggle">UNMUTE</button>
+              <div class="vhud-bar">
+                <span id="bg-status">BG FEED: PARTICLE GRID ACTIVE</span>
+                <div class="mini-controls">
+                  <button type="button" class="mini-btn" id="bg-pause">PAUSE BG</button>
                 </div>
               </div>
             </aside>
@@ -1245,125 +428,105 @@
         </div>
       </div>
 
-      <!-- BOTTOM SECTION HEADER 01 -->
-      <header class="section-bottom-header" aria-label="Section 01 Bottom Header">
-        <div class="bottom-header-id">
-          <span class="sector-code">01 // PROFILE</span>
-          <div class="sector-title-group">
+      <header class="sec-bottom" aria-label="Section 01 Footer">
+        <div class="sb-id">
+          <span class="sec-code">01 // PROFILE</span>
+          <div class="sb-titles">
             <h2>Identity &amp; Operative Dossier</h2>
             <p>CHARACTER HUD // BIO, LOCATION &amp; CORE ATTRIBUTES</p>
           </div>
         </div>
-        <nav class="bottom-header-nav" aria-label="Section 01 Footer Navigation">
-          <a class="bottom-nav-btn is-current" href="#sec-profile">01</a>
-          <a class="bottom-nav-btn" href="#sec-github">02</a>
-          <a class="bottom-nav-btn" href="#sec-links">03</a>
-          <a class="bottom-nav-btn bottom-nav-btn--next" href="#sec-github">NEXT: GITHUB ↓</a>
+        <nav class="sb-nav">
+          <a class="sb-btn cur" href="#sec-profile">01</a>
+          <a class="sb-btn" href="#sec-github">02</a>
+          <a class="sb-btn" href="#sec-links">03</a>
+          <a class="sb-btn sb-btn-nxt" href="#sec-github">NEXT: GITHUB ↓</a>
         </nav>
       </header>
     </section>
 
-    <!-- ======================================================================
-         SECTION 02: GITHUB PROFILE INTEGRATION & REPOSITORIES
-         ====================================================================== -->
-    <section id="sec-github" class="hud-section" data-section="sec-github">
-      <div class="section-inner">
-        <div class="github-toolbar" data-reveal>
+    <!-- ═══════════════════════════════════════════════════════════════════
+         SECTION 02 — GITHUB TELEMETRY
+         ═══════════════════════════════════════════════════════════════════ -->
+    <section id="sec-github" class="hud-sec" data-section="sec-github">
+      <div class="sec-inner">
+        <div class="gh-toolbar" data-r>
           <div class="api-status">
-            <span class="hud-pulse-dot" aria-hidden="true"></span>
-            <span id="github-api-status">GITHUB REST API // INITIALIZING TELEMETRY...</span>
+            <span class="pulse-dot" aria-hidden="true"></span>
+            <span id="gh-api-status">GITHUB REST API // SYNCING...</span>
           </div>
-          <a
-            id="github-direct-link"
-            class="hud-btn hud-btn--ghost"
-            href="https://github.com/codewithssw"
-            target="_blank"
-            rel="noopener noreferrer"
-          >OPEN GITHUB PROFILE ↗</a>
+          <a id="gh-direct" class="btn btn-ghost" href="https://github.com/codewithssw" target="_blank" rel="noopener noreferrer">OPEN PROFILE ↗</a>
         </div>
 
-        <div class="telemetry-grid">
-          <div class="stat-tile" data-reveal style="--reveal-delay: 40ms;">
-            <div class="stat-tile-label">Public Repositories</div>
-            <div class="stat-tile-value" id="stat-repos">2</div>
+        <div class="tele-grid">
+          <div class="stat-tile" data-r style="--rd:40ms">
+            <div class="st-label">Public Repos</div>
+            <div class="st-val glow-num" id="stat-repos">2</div>
           </div>
-          <div class="stat-tile" data-reveal style="--reveal-delay: 100ms;">
-            <div class="stat-tile-label">Followers</div>
-            <div class="stat-tile-value" id="stat-followers">0</div>
+          <div class="stat-tile" data-r style="--rd:100ms">
+            <div class="st-label">Followers</div>
+            <div class="st-val glow-num" id="stat-followers">0</div>
           </div>
-          <div class="stat-tile" data-reveal style="--reveal-delay: 160ms;">
-            <div class="stat-tile-label">Following</div>
-            <div class="stat-tile-value" id="stat-following">0</div>
+          <div class="stat-tile" data-r style="--rd:160ms">
+            <div class="st-label">Following</div>
+            <div class="st-val glow-num" id="stat-following">0</div>
           </div>
-          <div class="stat-tile" data-reveal style="--reveal-delay: 220ms;">
-            <div class="stat-tile-label">Account Node ID</div>
-            <div class="stat-tile-value" id="stat-id" style="font-size: 1.55rem;">#237508950</div>
+          <div class="stat-tile" data-r style="--rd:220ms">
+            <div class="st-label">Account ID</div>
+            <div class="st-val glow-num" id="stat-id" style="font-size:1.5rem">#237508950</div>
           </div>
         </div>
 
-        <div class="repo-grid" id="repo-grid" data-reveal style="--reveal-delay: 140ms;">
-          <!-- Dynamically populated by GitHub API or graceful fallback data -->
-        </div>
+        <div class="repo-grid" id="repo-grid" data-r style="--rd:140ms"></div>
       </div>
 
-      <!-- BOTTOM SECTION HEADER 02 -->
-      <header class="section-bottom-header" aria-label="Section 02 Bottom Header">
-        <div class="bottom-header-id">
-          <span class="sector-code">02 // GITHUB</span>
-          <div class="sector-title-group">
+      <header class="sec-bottom" aria-label="Section 02 Footer">
+        <div class="sb-id">
+          <span class="sec-code">02 // GITHUB</span>
+          <div class="sb-titles">
             <h2>GitHub Telemetry &amp; Repositories</h2>
             <p>LIVE REST API SYNC WITH GRACEFUL OFFLINE FALLBACK</p>
           </div>
         </div>
-        <nav class="bottom-header-nav" aria-label="Section 02 Footer Navigation">
-          <a class="bottom-nav-btn" href="#sec-profile">↑ PROFILE</a>
-          <a class="bottom-nav-btn is-current" href="#sec-github">02</a>
-          <a class="bottom-nav-btn" href="#sec-links">03</a>
-          <a class="bottom-nav-btn bottom-nav-btn--next" href="#sec-links">NEXT: LINKS &amp; MEDIA ↓</a>
+        <nav class="sb-nav">
+          <a class="sb-btn" href="#sec-profile">↑ 01</a>
+          <a class="sb-btn cur" href="#sec-github">02</a>
+          <a class="sb-btn" href="#sec-links">03</a>
+          <a class="sb-btn sb-btn-nxt" href="#sec-links">NEXT: LINKS ↓</a>
         </nav>
       </header>
     </section>
 
-    <!-- ======================================================================
-         SECTION 03: EXTERNAL LINKS & ANIMATED VIDEO SHOWCASE
-         ====================================================================== -->
-    <section id="sec-links" class="hud-section" data-section="sec-links">
-      <div class="section-inner">
-        <div class="media-links-grid">
-          <!-- External Platform Link Cards -->
-          <div class="links-stack" id="links-stack" data-reveal>
-            <!-- Rendered from SITE_CONFIG.links -->
-          </div>
+    <!-- ═══════════════════════════════════════════════════════════════════
+         SECTION 03 — LINKS & CANVAS VIDEO SHOWCASE
+         ═══════════════════════════════════════════════════════════════════ -->
+    <section id="sec-links" class="hud-sec" data-section="sec-links">
+      <div class="sec-inner">
+        <div class="media-grid">
+          <div class="links-stack" id="links-stack" data-r></div>
 
-          <!-- HOOK 2: ANIMATED SHOWCASE VIDEO CLIP (Place assets/showcase-clip.mp4 & .webm in /assets/) -->
-          <div class="chamfer-shell" data-reveal="right" style="--reveal-delay: 120ms;">
-            <div class="chamfer-panel showcase-deck">
-              <span class="corner-accent" aria-hidden="true"></span>
-              <div class="panel-kicker">
-                <span>MEDIA FEED // ANIMATED SHOWCASE</span>
-                <span id="showcase-video-status" style="color: var(--cyan);">FALLBACK MONITOR</span>
+          <div class="cshell" data-r="rt" style="--rd:120ms">
+            <div class="cpanel showcase-deck">
+              <span class="corner-bar" aria-hidden="true"></span>
+              <div class="kicker">
+                <span>MEDIA FEED // SHOWCASE REEL</span>
+                <span style="color:var(--green)" id="showcase-status">CANVAS STREAM ACTIVE</span>
               </div>
 
-              <div class="video-monitor" id="showcase-monitor">
-                <span class="monitor-hud-label" id="showcase-badge">REC // MOTION REEL</span>
+              <div class="monitor" id="showcase-monitor">
+                <canvas id="showcase-canvas" aria-hidden="true"></canvas>
                 <div class="monitor-sweep" aria-hidden="true"></div>
-                <div class="monitor-fallback" aria-hidden="true">
-                  <div class="hud-tag" style="margin-bottom: 0.75rem;">SIGNAL STANDBY // CYBER-DECK</div>
-                  <p style="font-family: var(--font-mono); font-size: 0.88rem; color: var(--text-main); max-width: 34ch;">
-                    CODE WITH SSW // MOTION FEED READY — DROP <code style="color: var(--cyan);">assets/showcase-clip.mp4</code> TO STREAM
-                  </p>
+                <span class="monitor-label">REC // CODE WITH SSW</span>
+                <div class="monitor-corners" aria-hidden="true">
+                  <span class="tl"></span><span class="tr"></span>
+                  <span class="bl"></span><span class="br"></span>
                 </div>
-                <video id="showcase-video" autoplay loop muted playsinline poster="">
-                  <source src="assets/showcase-clip.webm" type="video/webm">
-                  <source src="assets/showcase-clip.mp4" type="video/mp4">
-                </video>
               </div>
 
-              <div class="video-hud-bar" style="border-top: none; padding-top: 0.2rem;">
-                <span>CONTROLS // CLICK ANYWHERE FOR NEON SPARK FX</span>
-                <div class="video-mini-controls">
-                  <button type="button" class="mini-btn" id="showcase-play-toggle">PAUSE CLIP</button>
-                  <button type="button" class="mini-btn" id="showcase-mute-toggle">UNMUTE</button>
+              <div class="vhud-bar" style="border-top:none;padding-top:.15rem">
+                <span>CLICK ANYWHERE → NEON SPARK FX</span>
+                <div class="mini-controls">
+                  <button type="button" class="mini-btn" id="showcase-pause">PAUSE</button>
                 </div>
               </div>
             </div>
@@ -1371,481 +534,417 @@
         </div>
       </div>
 
-      <!-- BOTTOM SECTION HEADER 03 -->
-      <header class="section-bottom-header" aria-label="Section 03 Bottom Header">
-        <div class="bottom-header-id">
-          <span class="sector-code">03 // LINKS &amp; MEDIA</span>
-          <div class="sector-title-group">
+      <header class="sec-bottom" aria-label="Section 03 Footer">
+        <div class="sb-id">
+          <span class="sec-code">03 // LINKS</span>
+          <div class="sb-titles">
             <h2>External Uplinks &amp; Video Deck</h2>
             <p>GITHUB, YOUTUBE, SOCIALS &amp; MOTION SHOWCASE</p>
           </div>
         </div>
-        <nav class="bottom-header-nav" aria-label="Section 03 Footer Navigation">
-          <a class="bottom-nav-btn" href="#sec-profile">01</a>
-          <a class="bottom-nav-btn" href="#sec-github">↑ GITHUB</a>
-          <a class="bottom-nav-btn is-current" href="#sec-links">03</a>
-          <a class="bottom-nav-btn bottom-nav-btn--next" href="#sec-profile">RETURN TO TOP ↑</a>
+        <nav class="sb-nav">
+          <a class="sb-btn" href="#sec-github">↑ 02</a>
+          <a class="sb-btn cur" href="#sec-links">03</a>
+          <a class="sb-btn sb-btn-nxt" href="#sec-footer">NEXT: CONTACT ↓</a>
         </nav>
       </header>
     </section>
   </main>
 
+  <!-- ═══════════════════════════════════════════════════════════════════════
+       SECTION 04 — FOOTER / CONTACT
+       ═══════════════════════════════════════════════════════════════════════ -->
+  <footer class="site-footer" id="sec-footer" data-section="sec-footer">
+    <div class="footer-inner">
+      <!-- Brand column -->
+      <div class="footer-brand" data-r>
+        <div class="footer-logo">
+          <span>Code&nbsp;</span><span>with&nbsp;</span><span>SSW</span>
+        </div>
+        <p class="footer-tagline">Y2S1 IT Undergraduate based in Malaysia — sharpening data structures, algorithms, and technical presentation skills one commit at a time.</p>
+        <div class="footer-status">
+          <span class="pulse-dot" aria-hidden="true"></span>
+          <span>SYSTEM ONLINE // CODEWITHSSW.GITHUB.IO</span>
+        </div>
+      </div>
+
+      <!-- Quick links column -->
+      <div class="footer-col" data-r style="--rd:80ms">
+        <h3>Quick Uplinks</h3>
+        <div class="footer-links">
+          <a href="#sec-profile"><span class="link-icon">▶</span> 01 // Profile</a>
+          <a href="#sec-github"><span class="link-icon">▶</span> 02 // GitHub</a>
+          <a href="#sec-links"><span class="link-icon">▶</span> 03 // Links &amp; Media</a>
+          <a href="https://github.com/codewithssw/leetcode-solutions" target="_blank" rel="noopener noreferrer"><span class="link-icon">▶</span> LeetCode Solutions</a>
+          <a href="https://github.com/codewithssw/codewithssw.github.io" target="_blank" rel="noopener noreferrer"><span class="link-icon">▶</span> This Repository</a>
+        </div>
+      </div>
+
+      <!-- Contact column -->
+      <div class="footer-col" data-r style="--rd:160ms">
+        <h3>Contact &amp; Socials</h3>
+        <div class="footer-contact-row">
+          <span class="label">GitHub</span>
+          <a href="https://github.com/codewithssw" target="_blank" rel="noopener noreferrer">github.com/codewithssw</a>
+        </div>
+        <div class="footer-contact-row">
+          <span class="label">YouTube</span>
+          <a href="https://www.youtube.com/@codewithssw" target="_blank" rel="noopener noreferrer">@codewithssw</a>
+        </div>
+        <div class="footer-contact-row">
+          <span class="label">Email</span>
+          <a href="mailto:seksiangwee5585@gmail.com">seksiangwee5585@gmail.com</a>
+        </div>
+        <div class="footer-contact-row">
+          <span class="label">LinkedIn</span>
+          <!-- Replace YOUR_LINKEDIN_URL with your LinkedIn profile link -->
+          <span style="color:var(--text-muted);font-size:.78rem;font-family:var(--ff-mono)">YOUR_LINKEDIN_URL</span>
+        </div>
+        <div class="footer-contact-row">
+          <span class="label">Location</span>
+          <span>Malaysia 🇲🇾</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="footer-divider" aria-hidden="true"></div>
+
+    <div class="footer-bottom">
+      <div class="footer-copy">© <span id="footer-year">2026</span> <span>Code with SSW</span> — All rights reserved</div>
+      <div class="footer-build">BUILD <span>v3.0</span> // REPO: <span>codewithssw.github.io</span></div>
+    </div>
+  </footer>
+
   <script>
-    /* ========================================================================
-       PLACEHOLDER & CONFIGURATION HOOKS
-       Replace any value below with your own username, URLs, or video paths.
-       ======================================================================== */
-    const SITE_CONFIG = {
-      // Replace 'codewithssw' with YOUR_GITHUB_USERNAME if needed
-      githubUsername: 'codewithssw',
-
-      // External links for codewithssw (uncomment placeholder slots to add more)
+    /* =====================================================================
+       SITE CONFIG — Replace YOUR_* placeholders with your actual URLs
+       ===================================================================== */
+    const CFG = {
+      username: 'codewithssw',
       links: [
-        {
-          platform: 'GITHUB // SOURCE CODE',
-          title: 'GitHub Profile (@codewithssw)',
-          subtitle: 'https://github.com/codewithssw',
-          url: 'https://github.com/codewithssw',
-          variant: 'default'
-        },
-        {
-          platform: 'YOUTUBE // VIDEO TUTORIALS',
-          title: 'Code with SSW Channel',
-          subtitle: 'https://www.youtube.com/@codewithssw',
-          url: 'https://www.youtube.com/@codewithssw',
-          variant: 'youtube'
-        },
-        {
-          platform: 'REPOSITORY // PYTHON & DSA',
-          title: 'LeetCode Solutions',
-          subtitle: 'https://github.com/codewithssw/leetcode-solutions',
-          url: 'https://github.com/codewithssw/leetcode-solutions',
-          variant: 'default'
-        },
-        {
-          platform: 'GITHUB // ALL REPOSITORIES',
-          title: 'Browse Public Repositories',
-          subtitle: 'https://github.com/codewithssw?tab=repositories',
-          url: 'https://github.com/codewithssw?tab=repositories',
-          variant: 'default'
-        }
-        /* Optional placeholders — uncomment and replace YOUR_* when ready:
-        ,{
-          platform: 'LINKEDIN // PROFESSIONAL UPLINK',
-          title: 'LinkedIn Profile',
-          subtitle: 'YOUR_LINKEDIN_URL',
-          url: 'YOUR_LINKEDIN_URL',
-          variant: 'default'
-        },
-        {
-          platform: 'X / SOCIAL // COMMS CHANNEL',
-          title: 'X / Twitter or Discord',
-          subtitle: 'YOUR_SOCIAL_URL',
-          url: 'YOUR_SOCIAL_URL',
-          variant: 'default'
-        }
-        */
+        { plat:'GITHUB // SOURCE CODE',   title:'GitHub Profile (@codewithssw)',   sub:'github.com/codewithssw',              url:'https://github.com/codewithssw',                              variant:'default' },
+        { plat:'YOUTUBE // VIDEO CHANNEL',title:'Code with SSW',                   sub:'youtube.com/@codewithssw',            url:'https://www.youtube.com/@codewithssw',                         variant:'yt' },
+        { plat:'REPOSITORY // PYTHON DSA',title:'LeetCode Solutions',              sub:'github.com/codewithssw/leetcode-solutions',url:'https://github.com/codewithssw/leetcode-solutions',       variant:'default' },
+        { plat:'EMAIL // DIRECT COMMS',   title:'seksiangwee5585@gmail.com',       sub:'Click to open mail client',           url:'mailto:seksiangwee5585@gmail.com',                            variant:'default' },
+        /* Uncomment and fill YOUR_LINKEDIN_URL when ready:
+        { plat:'LINKEDIN // PROFESSIONAL',title:'LinkedIn Profile',               sub:'YOUR_LINKEDIN_URL',                   url:'YOUR_LINKEDIN_URL',                                           variant:'default' }, */
       ],
-
-      // Graceful fallback data if GitHub API is offline or rate-limited
-      fallbackProfile: {
-        login: 'codewithssw',
-        name: 'Code with SSW',
-        id: 237508950,
-        avatar_url: 'https://avatars.githubusercontent.com/u/237508950?v=4',
-        html_url: 'https://github.com/codewithssw',
-        blog: 'https://www.youtube.com/@codewithssw',
-        location: 'Malaysia',
-        bio: 'Y2S1 IT Undergraduate | Creator at Code with SSW 🚀 | Sharpening data structures, algorithms, and technical presentation skills.',
-        public_repos: 2,
-        followers: 0,
-        following: 0,
-        created_at: '2025-10-12T00:44:40Z'
+      fallbackProfile:{
+        login:'codewithssw',name:'Code with SSW',id:237508950,
+        avatar_url:'https://avatars.githubusercontent.com/u/237508950?v=4',
+        html_url:'https://github.com/codewithssw',
+        blog:'https://www.youtube.com/@codewithssw',
+        location:'Malaysia',
+        bio:'Y2S1 IT Undergraduate | Creator at Code with SSW 🚀 | Sharpening data structures, algorithms, and technical presentation skills.',
+        public_repos:2,followers:0,following:0,created_at:'2025-10-12T00:44:40Z'
       },
-      fallbackRepos: [
-        {
-          name: 'leetcode-solutions',
-          description: 'Source code for LeetCode tutorials and coding challenges from my YouTube channel: Code with SSW.',
-          html_url: 'https://github.com/codewithssw/leetcode-solutions',
-          language: 'Python',
-          stargazers_count: 1,
-          forks_count: 0
-        },
-        {
-          name: 'codewithssw.github.io',
-          description: 'Dark-blue Cyberpunk & GTA V HUD personal portfolio hosted on GitHub Pages.',
-          html_url: 'https://github.com/codewithssw/codewithssw.github.io',
-          language: 'HTML / CSS / JS',
-          stargazers_count: 0,
-          forks_count: 0
-        }
+      fallbackRepos:[
+        { name:'leetcode-solutions',description:'Source code for LeetCode tutorials and coding challenges from my YouTube channel: Code with SSW.',html_url:'https://github.com/codewithssw/leetcode-solutions',language:'Python',stargazers_count:1,forks_count:0 },
+        { name:'codewithssw.github.io',description:'Dark-blue Cyberpunk & GTA V HUD personal portfolio hosted on GitHub Pages.',html_url:'https://github.com/codewithssw/codewithssw.github.io',language:'HTML / CSS / JS',stargazers_count:0,forks_count:0 }
       ]
     };
 
-    const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    /* =====================================================================
+       HELPERS
+       ===================================================================== */
+    const pRM = window.matchMedia('(prefers-reduced-motion:reduce)').matches;
 
-    function escapeHtml(str) {
-      return String(str ?? '')
-        .replace(/&/g, '&amp;')
-        .replace(/</g, '&lt;')
-        .replace(/>/g, '&gt;')
-        .replace(/"/g, '&quot;')
-        .replace(/'/g, '&#39;');
+    function esc(s){ return String(s??'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'); }
+
+    function $(id){ return document.getElementById(id); }
+
+    // Set footer year
+    $('footer-year').textContent = new Date().getFullYear();
+
+    /* =====================================================================
+       1. LETTER REVEAL on hero name
+       ===================================================================== */
+    if(!pRM){
+      document.querySelectorAll('.letter-reveal').forEach(el=>{
+        const text=el.textContent;
+        el.innerHTML=[...text].map((c,i)=>{
+          if(c===' ')return '&nbsp;';
+          return `<span class="lr-char" style="--d:${i*45}ms">${esc(c)}</span>`;
+        }).join('');
+      });
     }
 
-    /* ========================================================================
-       1. MOUSE-CLICK ANIMATIONS: EXPANDING NEON RINGS + PARTICLE SPARKS
-       ======================================================================== */
-    (function initClickFX() {
-      const canvas = document.getElementById('click-fx-canvas');
-      if (!canvas || prefersReducedMotion) return;
-
-      const ctx = canvas.getContext('2d');
-      let width = 0;
-      let height = 0;
-      const rings = [];
-      const sparks = [];
-      const palette = ['#00f0ff', '#2d8cff', '#ff2a85', '#ffb800'];
-
-      function resize() {
-        const dpr = Math.min(window.devicePixelRatio || 1, 2);
-        width = window.innerWidth;
-        height = window.innerHeight;
-        canvas.width = width * dpr;
-        canvas.height = height * dpr;
-        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    /* =====================================================================
+       2. TYPEWRITER on handle
+       ===================================================================== */
+    (function(){
+      if(pRM)return;
+      const el=$('profile-handle');
+      if(!el)return;
+      const full=el.textContent.trim();
+      el.textContent='';
+      let i=0;
+      function tick(){
+        if(i<full.length){el.textContent=full.slice(0,++i);setTimeout(tick,80+(Math.random()*40));}
       }
+      setTimeout(tick,900);
+    })();
 
-      function spawnBurst(x, y) {
-        rings.push({
-          x,
-          y,
-          radius: 4,
-          maxRadius: 68,
-          alpha: 0.95,
-          color: '#00f0ff',
-          lineWidth: 2.2
-        });
-        rings.push({
-          x,
-          y,
-          radius: 2,
-          maxRadius: 42,
-          alpha: 0.85,
-          color: '#ff2a85',
-          lineWidth: 1.5
-        });
+    /* =====================================================================
+       3. SCRAMBLE on bio (runs on element enter viewport)
+       ===================================================================== */
+    const CHARS='ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789@#$%&*!/';
+    function scrambleText(el,target,duration){
+      if(pRM){el.textContent=target;return;}
+      let start=null;
+      function frame(ts){
+        if(!start)start=ts;
+        const p=Math.min((ts-start)/duration,1);
+        const revealed=Math.floor(p*target.length);
+        el.textContent=target.split('').map((c,i)=>{
+          if(c===' ')return ' ';
+          if(i<revealed)return c;
+          return CHARS[Math.floor(Math.random()*CHARS.length)];
+        }).join('');
+        if(p<1)requestAnimationFrame(frame);
+        else el.textContent=target;
+      }
+      requestAnimationFrame(frame);
+    }
 
-        const count = 16;
-        for (let i = 0; i < count; i++) {
-          const angle = (Math.PI * 2 * i) / count + (Math.random() - 0.5) * 0.35;
-          const speed = 2.2 + Math.random() * 4.5;
-          sparks.push({
-            x,
-            y,
-            vx: Math.cos(angle) * speed,
-            vy: Math.sin(angle) * speed,
-            size: 1.8 + Math.random() * 2.2,
-            alpha: 1,
-            color: palette[i % palette.length]
-          });
+    /* =====================================================================
+       4. CLICK FX — Neon rings + sparks
+       ===================================================================== */
+    (function(){
+      const c=$('fx-canvas');if(!c||pRM)return;
+      const ctx=c.getContext('2d');
+      let W=0,H=0;
+      const rings=[],sparks=[];
+      const PAL=['#00f0ff','#2d8cff','#ff2a85','#ffb800'];
+      function resize(){const d=Math.min(window.devicePixelRatio||1,2);W=innerWidth;H=innerHeight;c.width=W*d;c.height=H*d;ctx.setTransform(d,0,0,d,0,0);}
+      function burst(x,y){
+        rings.push({x,y,r:4,maxR:72,a:.95,color:'#00f0ff',lw:2.2});
+        rings.push({x,y,r:2,maxR:44,a:.8,color:'#ff2a85',lw:1.5});
+        for(let i=0;i<18;i++){
+          const ang=(Math.PI*2*i)/18+(Math.random()-.5)*.4;
+          const spd=2.4+Math.random()*4.8;
+          sparks.push({x,y,vx:Math.cos(ang)*spd,vy:Math.sin(ang)*spd,sz:1.8+Math.random()*2.2,a:1,color:PAL[i%PAL.length]});
         }
       }
-
-      function frame() {
-        ctx.clearRect(0, 0, width, height);
-
-        for (let i = rings.length - 1; i >= 0; i--) {
-          const r = rings[i];
-          r.radius += (r.maxRadius - r.radius) * 0.16 + 0.8;
-          r.alpha *= 0.91;
-
-          ctx.save();
-          ctx.globalAlpha = Math.max(0, r.alpha);
-          ctx.strokeStyle = r.color;
-          ctx.lineWidth = r.lineWidth;
-          ctx.shadowColor = r.color;
-          ctx.shadowBlur = 12;
-          ctx.beginPath();
-          ctx.arc(r.x, r.y, r.radius, 0, Math.PI * 2);
-          ctx.stroke();
-          ctx.restore();
-
-          if (r.alpha < 0.03) rings.splice(i, 1);
+      function frame(){
+        ctx.clearRect(0,0,W,H);
+        for(let i=rings.length-1;i>=0;i--){
+          const r=rings[i];r.r+=(r.maxR-r.r)*.16+.8;r.a*=.91;
+          if(r.a<.03){rings.splice(i,1);continue;}
+          ctx.save();ctx.globalAlpha=r.a;ctx.strokeStyle=r.color;ctx.lineWidth=r.lw;ctx.shadowColor=r.color;ctx.shadowBlur=14;
+          ctx.beginPath();ctx.arc(r.x,r.y,r.r,0,Math.PI*2);ctx.stroke();ctx.restore();
         }
-
-        for (let i = sparks.length - 1; i >= 0; i--) {
-          const s = sparks[i];
-          s.x += s.vx;
-          s.y += s.vy;
-          s.vx *= 0.94;
-          s.vy *= 0.94;
-          s.alpha *= 0.92;
-
-          ctx.save();
-          ctx.globalAlpha = Math.max(0, s.alpha);
-          ctx.fillStyle = s.color;
-          ctx.shadowColor = s.color;
-          ctx.shadowBlur = 10;
-          ctx.fillRect(s.x - s.size / 2, s.y - s.size / 2, s.size, s.size);
-          ctx.restore();
-
-          if (s.alpha < 0.03) sparks.splice(i, 1);
+        for(let i=sparks.length-1;i>=0;i--){
+          const s=sparks[i];s.x+=s.vx;s.y+=s.vy;s.vx*=.94;s.vy*=.94;s.a*=.92;
+          if(s.a<.03){sparks.splice(i,1);continue;}
+          ctx.save();ctx.globalAlpha=s.a;ctx.fillStyle=s.color;ctx.shadowColor=s.color;ctx.shadowBlur=10;
+          ctx.fillRect(s.x-s.sz/2,s.y-s.sz/2,s.sz,s.sz);ctx.restore();
         }
-
         requestAnimationFrame(frame);
       }
+      window.addEventListener('resize',resize,{passive:true});
+      window.addEventListener('pointerdown',e=>burst(e.clientX,e.clientY),{passive:true});
+      resize();requestAnimationFrame(frame);
+    })();
 
-      window.addEventListener('resize', resize, { passive: true });
-      window.addEventListener('pointerdown', (e) => spawnBurst(e.clientX, e.clientY), { passive: true });
+    /* =====================================================================
+       5. HERO BG CANVAS — Animated particle grid (replaces .mp4)
+       ===================================================================== */
+    (function(){
+      const c=$('hero-bg-canvas');if(!c||pRM)return;
+      const ctx=c.getContext('2d');
+      let W=0,H=0,paused=false;
+      const particles=[];const COLS=['rgba(0,240,255,','rgba(45,140,255,','rgba(255,42,133,'];
+      function resize(){W=c.offsetWidth;H=c.offsetHeight;c.width=W;c.height=H;particles.length=0;const count=Math.floor(W*H/5000);for(let i=0;i<count;i++)particles.push({x:Math.random()*W,y:Math.random()*H,vx:(Math.random()-.5)*.4,vy:(Math.random()-.5)*.4,sz:1+Math.random()*2.5,col:COLS[Math.floor(Math.random()*COLS.length)],a:.15+Math.random()*.7});}
+      const ro=new ResizeObserver(resize);ro.observe(c);
       resize();
-      requestAnimationFrame(frame);
-    })();
-
-    /* ========================================================================
-       2. SCROLL REVEAL, ACTIVE SECTION SYNC & SUBTLE PARALLAX
-       ======================================================================== */
-    (function initScrollMotion() {
-      const revealItems = document.querySelectorAll('[data-reveal]');
-      const sections = document.querySelectorAll('[data-section]');
-      const navPills = document.querySelectorAll('[data-nav]');
-
-      if (prefersReducedMotion) {
-        revealItems.forEach((el) => el.classList.add('is-visible'));
-      } else {
-        const revealObserver = new IntersectionObserver(
-          (entries) => {
-            entries.forEach((entry) => {
-              if (entry.isIntersecting) {
-                entry.target.classList.add('is-visible');
-                revealObserver.unobserve(entry.target);
-              }
-            });
-          },
-          { threshold: 0.14 }
-        );
-        revealItems.forEach((el) => revealObserver.observe(el));
-
-        let ticking = false;
-        window.addEventListener(
-          'scroll',
-          () => {
-            if (ticking) return;
-            ticking = true;
-            requestAnimationFrame(() => {
-              const offset = -(window.scrollY * 0.08);
-              document.documentElement.style.setProperty('--parallax-grid', `${offset.toFixed(1)}px`);
-              ticking = false;
-            });
-          },
-          { passive: true }
-        );
-      }
-
-      const sectionObserver = new IntersectionObserver(
-        (entries) => {
-          entries.forEach((entry) => {
-            if (!entry.isIntersecting) return;
-            const id = entry.target.getAttribute('data-section');
-            sections.forEach((sec) => sec.classList.toggle('is-active-section', sec === entry.target));
-            navPills.forEach((pill) => pill.classList.toggle('is-active', pill.dataset.nav === id));
-          });
-        },
-        { threshold: 0.42 }
-      );
-      sections.forEach((sec) => sectionObserver.observe(sec));
-    })();
-
-    /* ========================================================================
-       3. EXTERNAL LINK CARDS RENDERER
-       ======================================================================== */
-    (function renderExternalLinks() {
-      const container = document.getElementById('links-stack');
-      if (!container) return;
-
-      container.innerHTML = SITE_CONFIG.links
-        .map((item) => {
-          const isPlaceholder = /^YOUR_/.test(item.url);
-          const href = isPlaceholder ? '#sec-links' : escapeHtml(item.url);
-          const targetAttr = isPlaceholder ? '' : 'target="_blank" rel="noopener noreferrer"';
-          const extraClass = item.variant === 'youtube' ? 'link-card--youtube' : '';
-          const statusNote = isPlaceholder ? 'SET IN SITE_CONFIG.links' : escapeHtml(item.subtitle);
-          const arrow = isPlaceholder ? '⚙' : '↗';
-
-          return `
-            <a class="link-card ${extraClass}" href="${href}" ${targetAttr}>
-              <div class="link-card-left">
-                <span class="link-platform">${escapeHtml(item.platform)}</span>
-                <span class="link-title">${escapeHtml(item.title)}</span>
-                <span class="link-sub">${statusNote}</span>
-              </div>
-              <span class="link-arrow" aria-hidden="true">${arrow}</span>
-            </a>
-          `;
-        })
-        .join('');
-    })();
-
-    /* ========================================================================
-       4. VIDEO SLOTS: FALLBACK DETECTION + PLAY/PAUSE & MUTE CONTROLS
-       ======================================================================== */
-    (function initVideoDeck(config) {
-      config.forEach(({ videoId, stageId, statusId, playBtnId, muteBtnId, activeLabel, fallbackLabel }) => {
-        const video = document.getElementById(videoId);
-        const stage = document.getElementById(stageId);
-        const statusEl = document.getElementById(statusId);
-        const playBtn = document.getElementById(playBtnId);
-        const muteBtn = document.getElementById(muteBtnId);
-        if (!video || !stage) return;
-
-        function setFallbackMode(isFallback) {
-          stage.classList.toggle('is-fallback', isFallback);
-          if (statusEl) statusEl.textContent = isFallback ? fallbackLabel : activeLabel;
-        }
-
-        setFallbackMode(true);
-        video.addEventListener('loadeddata', () => setFallbackMode(false));
-        video.querySelectorAll('source').forEach((src) => {
-          src.addEventListener('error', () => {
-            if (video.networkState === HTMLMediaElement.NETWORK_NO_SOURCE) {
-              setFallbackMode(true);
-            }
-          });
-        });
-
-        if (playBtn) {
-          playBtn.addEventListener('click', () => {
-            if (video.paused) {
-              video.play().catch(() => {});
-              playBtn.textContent = 'PAUSE';
-            } else {
-              video.pause();
-              playBtn.textContent = 'PLAY';
-            }
-          });
-        }
-
-        if (muteBtn) {
-          muteBtn.addEventListener('click', () => {
-            video.muted = !video.muted;
-            muteBtn.textContent = video.muted ? 'UNMUTE' : 'MUTE';
-          });
-        }
-      });
-    })([
-      {
-        videoId: 'hero-video',
-        stageId: 'hero-video-stage',
-        statusId: 'hero-video-status',
-        playBtnId: 'hero-play-toggle',
-        muteBtnId: 'hero-mute-toggle',
-        activeLabel: 'BG FEED: VIDEO ACTIVE',
-        fallbackLabel: 'BG FEED: FALLBACK CYBER-GRID'
-      },
-      {
-        videoId: 'showcase-video',
-        stageId: 'showcase-monitor',
-        statusId: 'showcase-video-status',
-        playBtnId: 'showcase-play-toggle',
-        muteBtnId: 'showcase-mute-toggle',
-        activeLabel: 'VIDEO STREAM ONLINE',
-        fallbackLabel: 'FALLBACK MONITOR'
-      }
-    ]);
-
-    /* ========================================================================
-       5. GITHUB REST API INTEGRATION WITH GRACEFUL FALLBACK
-       ======================================================================== */
-    (function initGitHubTelemetry() {
-      const username = SITE_CONFIG.githubUsername;
-      const statusEl = document.getElementById('github-api-status');
-      const repoGrid = document.getElementById('repo-grid');
-
-      function applyProfile(profile) {
-        const avatarEl = document.getElementById('profile-avatar');
-        const nameEl = document.getElementById('profile-name');
-        const handleEl = document.getElementById('profile-handle');
-        const bioEl = document.getElementById('profile-bio');
-        const locEl = document.getElementById('profile-location');
-        const joinedEl = document.getElementById('profile-joined');
-        const ghBtn = document.getElementById('hero-github-btn');
-        const ghDirect = document.getElementById('github-direct-link');
-        const ytBtn = document.getElementById('hero-youtube-btn');
-
-        if (avatarEl && profile.avatar_url) avatarEl.src = profile.avatar_url;
-        if (nameEl) nameEl.textContent = profile.name || profile.login;
-        if (handleEl) {
-          handleEl.textContent = `@${profile.login}`;
-          handleEl.href = profile.html_url;
-        }
-        if (bioEl && profile.bio) bioEl.textContent = profile.bio;
-        if (locEl && profile.location) locEl.textContent = profile.location.toUpperCase();
-        if (joinedEl && profile.created_at) {
-          const dt = new Date(profile.created_at);
-          joinedEl.textContent = `JOINED // ${dt.toLocaleDateString('en-US', { month: 'short', year: 'numeric' }).toUpperCase()}`;
-        }
-        if (ghBtn) ghBtn.href = profile.html_url;
-        if (ghDirect) ghDirect.href = profile.html_url;
-        if (ytBtn && profile.blog) ytBtn.href = profile.blog;
-
-        document.getElementById('stat-repos').textContent = profile.public_repos ?? 0;
-        document.getElementById('stat-followers').textContent = profile.followers ?? 0;
-        document.getElementById('stat-following').textContent = profile.following ?? 0;
-        document.getElementById('stat-id').textContent = `#${profile.id ?? '0000'}`;
-      }
-
-      function renderRepos(repos) {
-        if (!repoGrid) return;
-        repoGrid.innerHTML = repos
-          .map((repo, idx) => `
-            <a class="repo-card" href="${escapeHtml(repo.html_url)}" target="_blank" rel="noopener noreferrer">
-              <div>
-                <div class="repo-head">
-                  <span class="repo-title">${escapeHtml(repo.name)}</span>
-                  <span class="repo-code">REPO_0${idx + 1}</span>
-                </div>
-                <p class="repo-desc" style="margin-top: 0.65rem;">
-                  ${escapeHtml(repo.description || 'Active repository hosted under @' + username + '.')}
-                </p>
-              </div>
-              <div class="repo-meta">
-                <span class="lang-pill">
-                  <span class="lang-dot" aria-hidden="true"></span>
-                  ${escapeHtml(repo.language || 'Web / Docs')}
-                </span>
-                <span>★ ${Number(repo.stargazers_count ?? 0)} &nbsp;|&nbsp; ⑂ ${Number(repo.forks_count ?? 0)}</span>
-              </div>
-            </a>
-          `)
-          .join('');
-      }
-
-      // Render fallback immediately so UI never flashes empty
-      applyProfile(SITE_CONFIG.fallbackProfile);
-      renderRepos(SITE_CONFIG.fallbackRepos);
-
-      if (!username || /^YOUR_/.test(username)) {
-        if (statusEl) statusEl.textContent = 'GITHUB API // USING PLACEHOLDER FALLBACK (SET githubUsername)';
-        return;
-      }
-
-      Promise.all([
-        fetch(`https://api.github.com/users/${encodeURIComponent(username)}`),
-        fetch(`https://api.github.com/users/${encodeURIComponent(username)}/repos?sort=updated&per_page=6`)
-      ])
-        .then(async ([userRes, reposRes]) => {
-          if (!userRes.ok || !reposRes.ok) throw new Error('GitHub API unavailable');
-          const [userData, reposData] = await Promise.all([userRes.json(), reposRes.json()]);
-          applyProfile(userData);
-          if (Array.isArray(reposData) && reposData.length > 0) renderRepos(reposData);
-          if (statusEl) statusEl.textContent = `GITHUB REST API // LIVE SYNCED (@${userData.login})`;
-        })
-        .catch(() => {
-          if (statusEl) {
-            statusEl.style.color = 'var(--amber)';
-            statusEl.textContent = `GITHUB REST API // RATE-LIMITED OR OFFLINE — FALLBACK ACTIVE (@${username})`;
+      function frame(){
+        if(paused){requestAnimationFrame(frame);return;}
+        ctx.clearRect(0,0,W,H);
+        // Grid
+        ctx.strokeStyle='rgba(0,240,255,0.04)';ctx.lineWidth=1;
+        for(let x=0;x<W;x+=48){ctx.beginPath();ctx.moveTo(x,0);ctx.lineTo(x,H);ctx.stroke();}
+        for(let y=0;y<H;y+=48){ctx.beginPath();ctx.moveTo(0,y);ctx.lineTo(W,y);ctx.stroke();}
+        // Particles + lines
+        particles.forEach((p,i)=>{
+          p.x+=p.vx;p.y+=p.vy;
+          if(p.x<0||p.x>W)p.vx*=-1;
+          if(p.y<0||p.y>H)p.vy*=-1;
+          ctx.beginPath();ctx.arc(p.x,p.y,p.sz,0,Math.PI*2);
+          ctx.fillStyle=p.col+p.a+')';ctx.fill();
+          // Connect nearby
+          for(let j=i+1;j<particles.length;j++){
+            const q=particles[j];const dx=p.x-q.x;const dy=p.y-q.y;const d=Math.sqrt(dx*dx+dy*dy);
+            if(d<90){ctx.beginPath();ctx.moveTo(p.x,p.y);ctx.lineTo(q.x,q.y);ctx.strokeStyle=`rgba(0,240,255,${.07*(1-d/90)})`;ctx.lineWidth=.6;ctx.stroke();}
           }
         });
+        requestAnimationFrame(frame);
+      }
+      requestAnimationFrame(frame);
+      const btn=$('bg-pause');
+      if(btn)btn.addEventListener('click',()=>{paused=!paused;btn.textContent=paused?'PLAY BG':'PAUSE BG';});
+    })();
+
+    /* =====================================================================
+       6. SHOWCASE CANVAS — Radar + scrolling code lines
+       ===================================================================== */
+    (function(){
+      const c=$('showcase-canvas');if(!c||pRM)return;
+      const ctx=c.getContext('2d');
+      let W=0,H=0,angle=0,paused=false;
+      const CODE_LINES=[
+        'def two_sum(nums, target):','    seen = {}','    for i, n in enumerate(nums):',
+        '        if target - n in seen:','            return [seen[target-n], i]',
+        '        seen[n] = i','# LeetCode #1 — Two Sum',
+        'while stack:','    node = stack.pop()','class Solution:',
+        '    def maxDepth(self, root):','        if not root: return 0',
+        '        return 1 + max(...)','# O(n) time | O(n) space',
+        'codewithssw','github.com/codewithssw','@codewithssw',
+      ];
+      let lines=[];
+      function resize(){W=c.offsetWidth;H=c.offsetHeight;c.width=W;c.height=H;lines=Array.from({length:12},(_,i)=>({text:CODE_LINES[i%CODE_LINES.length],y:(i/12)*H,speed:.35+Math.random()*.3,x:12,a:.08+Math.random()*.35}));}
+      const ro=new ResizeObserver(resize);ro.observe(c);
+      resize();
+      function frame(){
+        if(paused){requestAnimationFrame(frame);return;}
+        ctx.fillStyle='rgba(2,8,18,0.14)';ctx.fillRect(0,0,W,H);
+        // Grid
+        ctx.strokeStyle='rgba(0,240,255,0.045)';ctx.lineWidth=.8;
+        for(let x=0;x<W;x+=28){ctx.beginPath();ctx.moveTo(x,0);ctx.lineTo(x,H);ctx.stroke();}
+        for(let y=0;y<H;y+=28){ctx.beginPath();ctx.moveTo(0,y);ctx.lineTo(W,y);ctx.stroke();}
+        // Radar sweep
+        const cx=W*.72,cy=H*.3,r=Math.min(W,H)*.28;
+        ctx.beginPath();ctx.arc(cx,cy,r,0,Math.PI*2);ctx.strokeStyle='rgba(0,240,255,0.18)';ctx.lineWidth=1.2;ctx.stroke();
+        ctx.beginPath();ctx.arc(cx,cy,r*.6,0,Math.PI*2);ctx.strokeStyle='rgba(0,240,255,0.1)';ctx.lineWidth=.8;ctx.stroke();
+        // Sweep arm
+        angle=(angle+.018)%(Math.PI*2);
+        const grad=ctx.createConicalGradient?undefined:null;
+        ctx.save();ctx.translate(cx,cy);
+        ctx.beginPath();ctx.moveTo(0,0);ctx.arc(0,0,r,angle,angle+1.1);ctx.closePath();
+        const g=ctx.createRadialGradient(0,0,0,0,0,r);
+        g.addColorStop(0,'rgba(0,240,255,0.0)');g.addColorStop(.7,'rgba(0,240,255,0.08)');g.addColorStop(1,'rgba(0,240,255,0.22)');
+        ctx.fillStyle=g;ctx.fill();
+        ctx.restore();
+        // Radar blip
+        const blipX=cx+r*.55*Math.cos(angle+.4),blipY=cy+r*.55*Math.sin(angle+.4);
+        ctx.beginPath();ctx.arc(blipX,blipY,3,0,Math.PI*2);ctx.fillStyle='rgba(0,255,157,0.9)';ctx.shadowColor='#00ff9d';ctx.shadowBlur=14;ctx.fill();ctx.shadowBlur=0;
+        // Scrolling code
+        ctx.font='10px "Cascadia Code","Fira Code",monospace';
+        lines.forEach(l=>{
+          l.y+=l.speed;if(l.y>H+16){l.y=-14;l.text=CODE_LINES[Math.floor(Math.random()*CODE_LINES.length)];l.a=.08+Math.random()*.35;}
+          ctx.globalAlpha=l.a;ctx.fillStyle='#00f0ff';ctx.fillText(l.text,l.x,l.y);ctx.globalAlpha=1;
+        });
+        requestAnimationFrame(frame);
+      }
+      requestAnimationFrame(frame);
+      const btn=$('showcase-pause');
+      if(btn)btn.addEventListener('click',()=>{paused=!paused;btn.textContent=paused?'PLAY':'PAUSE';$('showcase-status').textContent=paused?'STREAM PAUSED':'CANVAS STREAM ACTIVE';});
+    })();
+
+    /* =====================================================================
+       7. SCROLL REVEAL + SECTION ACTIVE + PARALLAX
+       ===================================================================== */
+    (function(){
+      const items=document.querySelectorAll('[data-r]');
+      const secs=document.querySelectorAll('[data-section]');
+      const pills=document.querySelectorAll('[data-nav]');
+      if(pRM){items.forEach(el=>el.classList.add('is-visible'));return;}
+      const ro=new IntersectionObserver(entries=>{
+        entries.forEach(e=>{if(e.isIntersecting){e.target.classList.add('is-visible');ro.unobserve(e.target);
+          // Trigger scramble on bio
+          if(e.target.id==='sec-profile'||e.target.classList.contains('cshell')){
+            const bio=$('profile-bio');
+            if(bio&&bio.dataset.original&&!bio._scrambled){bio._scrambled=true;scrambleText(bio,bio.dataset.original,1200);}
+          }
+        }});
+      },{threshold:.12});
+      items.forEach(el=>ro.observe(el));
+
+      let ticking=false;
+      window.addEventListener('scroll',()=>{
+        if(ticking)return;ticking=true;
+        requestAnimationFrame(()=>{document.documentElement.style.setProperty('--pg',`${(-scrollY*.08).toFixed(1)}px`);ticking=false;});
+      },{passive:true});
+
+      const secObs=new IntersectionObserver(entries=>{
+        entries.forEach(e=>{
+          if(!e.isIntersecting)return;
+          const id=e.target.getAttribute('data-section');
+          secs.forEach(s=>s.classList.toggle('is-active',s===e.target));
+          pills.forEach(p=>p.classList.toggle('active',p.dataset.nav===id));
+        });
+      },{threshold:.38});
+      secs.forEach(s=>secObs.observe(s));
+    })();
+
+    /* =====================================================================
+       8. RENDER EXTERNAL LINKS
+       ===================================================================== */
+    (function(){
+      const container=$('links-stack');if(!container)return;
+      container.innerHTML=CFG.links.map(item=>{
+        const ph=/^YOUR_/.test(item.url);
+        const href=ph?'#sec-links':esc(item.url);
+        const tgt=ph?'':' target="_blank" rel="noopener noreferrer"';
+        const cls=item.variant==='yt'?' yt':'';
+        const sub=ph?'SET IN SITE_CONFIG (PLACEHOLDER)':esc(item.sub);
+        const arrow=ph?'⚙':'↗';
+        return `<a class="link-card${cls}" href="${href}"${tgt}><div class="lc-left"><span class="lc-plat">${esc(item.plat)}</span><span class="lc-title">${esc(item.title)}</span><span class="lc-sub">${sub}</span></div><span class="lc-arrow" aria-hidden="true">${arrow}</span></a>`;
+      }).join('');
+    })();
+
+    /* =====================================================================
+       9. GITHUB REST API
+       ===================================================================== */
+    (function(){
+      const u=CFG.username;
+      const statusEl=$('gh-api-status');
+      const rg=$('repo-grid');
+
+      function applyProfile(p){
+        const avatarEl=$('profile-avatar');if(avatarEl&&p.avatar_url)avatarEl.src=p.avatar_url;
+        const nameEl=$('profile-name');if(nameEl)nameEl.textContent=p.name||p.login;
+        const handleEl=$('profile-handle');if(handleEl){handleEl.textContent=`@${p.login}`;handleEl.href=p.html_url;}
+        const bioEl=$('profile-bio');if(bioEl&&p.bio){bioEl.dataset.original=p.bio;bioEl.textContent=p.bio;}
+        const locEl=$('profile-location');if(locEl&&p.location)locEl.textContent=p.location.toUpperCase();
+        const joinEl=$('profile-joined');if(joinEl&&p.created_at){const d=new Date(p.created_at);joinEl.textContent=`JOINED // ${d.toLocaleDateString('en-US',{month:'short',year:'numeric'}).toUpperCase()}`;}
+        const ghb=$('hero-gh-btn');if(ghb)ghb.href=p.html_url;
+        const ghd=$('gh-direct');if(ghd)ghd.href=p.html_url;
+        const ytb=$('hero-yt-btn');if(ytb&&p.blog)ytb.href=p.blog;
+        $('stat-repos').textContent=p.public_repos??0;
+        $('stat-followers').textContent=p.followers??0;
+        $('stat-following').textContent=p.following??0;
+        $('stat-id').textContent=`#${p.id??'0000'}`;
+      }
+
+      function renderRepos(repos){
+        if(!rg)return;
+        rg.innerHTML=repos.map((r,i)=>`
+          <a class="repo-card" href="${esc(r.html_url)}" target="_blank" rel="noopener noreferrer">
+            <div>
+              <div class="repo-head"><span class="repo-title">${esc(r.name)}</span><span class="repo-code">REPO_0${i+1}</span></div>
+              <p class="repo-desc">${esc(r.description||'Repository under @'+u+'.')}</p>
+            </div>
+            <div class="repo-meta">
+              <span class="lang-pill"><span class="lang-dot" aria-hidden="true"></span>${esc(r.language||'Web / Docs')}</span>
+              <span>★ ${Number(r.stargazers_count??0)} | ⑂ ${Number(r.forks_count??0)}</span>
+            </div>
+          </a>`).join('');
+      }
+
+      applyProfile(CFG.fallbackProfile);renderRepos(CFG.fallbackRepos);
+
+      Promise.all([
+        fetch(`https://api.github.com/users/${encodeURIComponent(u)}`),
+        fetch(`https://api.github.com/users/${encodeURIComponent(u)}/repos?sort=updated&per_page=6`)
+      ]).then(async([ur,rr])=>{
+        if(!ur.ok||!rr.ok)throw new Error();
+        const[ud,rd]=await Promise.all([ur.json(),rr.json()]);
+        applyProfile(ud);if(Array.isArray(rd)&&rd.length>0)renderRepos(rd);
+        if(statusEl)statusEl.textContent=`GITHUB REST API // LIVE SYNCED (@${ud.login})`;
+      }).catch(()=>{
+        if(statusEl){statusEl.style.color='var(--amber)';statusEl.textContent=`GITHUB API // OFFLINE — FALLBACK ACTIVE (@${u})`;}
+      });
     })();
   </script>
 </body>
